@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Huyền Bí — Xem Bói, Tử Vi &amp; Bản Đồ Sao</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#0a0716;
+    --bg-1:#120c26;
+    --bg-2:#1b1338;
+    --gold:#e8c876;
+    --gold-soft:#f3dfa3;
+    --purple:#8a6bd6;
+    --purple-soft:#b7a2ec;
+    --text:#efe9ff;
+    --text-muted:#a79ccb;
+    --card-bg:rgba(255,255,255,0.04);
+    --card-border:rgba(232,200,118,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 20% -10%, #2a1a4d 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 10%, #1a2a4d 0%, transparent 50%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1) 40%, var(--bg-2));
+    color:var(--text);
+    font-family:'Be Vietnam Pro', sans-serif;
+    position:relative;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.brand{ font-family:'Playfair Display', serif; }
+
+  /* starfield */
+  #stars{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .star{ position:absolute; background:#fff; border-radius:50%; opacity:.6; animation:twinkle 4s ease-in-out infinite; }
+  @keyframes twinkle{ 0%,100%{opacity:.15;} 50%{opacity:.9;} }
+
+  header{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 5vw;
+    background:rgba(10,7,22,0.65);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--card-border);
+    flex-wrap:wrap; gap:12px;
+  }
+  .brand{ font-size:1.4rem; font-weight:700; color:var(--gold-soft); letter-spacing:.5px; display:flex; align-items:center; gap:8px;}
+  nav{ display:flex; gap:6px; flex-wrap:wrap; }
+  nav button{
+    background:transparent; border:1px solid transparent; color:var(--text-muted);
+    padding:8px 16px; border-radius:999px; cursor:pointer; font-size:.92rem;
+    font-family:'Be Vietnam Pro', sans-serif; transition:.25s;
+  }
+  nav button:hover{ color:var(--gold-soft); border-color:var(--card-border); }
+  nav button.active{ color:#0a0716; background:linear-gradient(135deg,var(--gold-soft),var(--gold)); font-weight:600; }
+
+  main{ position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:40px 5vw 80px; }
+  .tab{ display:none; animation:fadeIn .5s ease; }
+  .tab.active{ display:block; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  .hero{ text-align:center; padding:60px 0 30px; }
+  .hero .eyebrow{ color:var(--purple-soft); letter-spacing:3px; text-transform:uppercase; font-size:.8rem; }
+  .hero h1{ font-size:clamp(2rem,5vw,3.2rem); margin:14px 0; background:linear-gradient(135deg,var(--gold-soft),var(--purple-soft)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p{ color:var(--text-muted); max-width:560px; margin:0 auto; line-height:1.7; }
+  .hero-cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; margin-top:44px; }
+  .hero-card{
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:24px;
+    cursor:pointer; transition:.25s; text-align:left;
+  }
+  .hero-card:hover{ transform:translateY(-4px); border-color:var(--gold); box-shadow:0 10px 30px rgba(232,200,118,0.12); }
+  .hero-card .icon{ font-size:1.8rem; }
+  .hero-card h3{ margin:10px 0 6px; font-size:1.05rem; color:var(--gold-soft); }
+  .hero-card p{ margin:0; font-size:.88rem; color:var(--text-muted); line-height:1.6; }
+
+  section.card{
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:20px;
+    padding:32px; margin-bottom:24px;
+  }
+  h2.section-title{ font-size:1.6rem; color:var(--gold-soft); margin-top:0; }
+  .sub{ color:var(--text-muted); margin-top:-8px; margin-bottom:24px; font-size:.92rem; }
+
+  /* Zodiac grid */
+  .zodiac-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:12px; }
+  .zsign{
+    background:rgba(255,255,255,0.03); border:1px solid var(--card-border); border-radius:14px;
+    padding:16px 10px; text-align:center; cursor:pointer; transition:.2s;
+  }
+  .zsign:hover, .zsign.selected{ border-color:var(--gold); background:rgba(232,200,118,0.08); transform:translateY(-3px); }
+  .zsign .sym{ font-size:1.7rem; display:block; }
+  .zsign .nm{ font-size:.85rem; margin-top:6px; color:var(--text); }
+  .zsign .rg{ font-size:.7rem; color:var(--text-muted); }
+
+  /* Zodiac profile */
+  .zprofile{
+    display:none; margin-top:26px; border:1px solid var(--card-border); border-radius:18px;
+    background:linear-gradient(160deg, rgba(138,107,214,0.08), rgba(232,200,118,0.05));
+    padding:28px; animation:fadeIn .4s ease;
+  }
+  .zprofile.show{ display:block; }
+  .zprofile-head{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+  .zprofile-head .big-sym{ font-size:2.8rem; color:var(--gold-soft); line-height:1; }
+  .zprofile-head h3{ margin:0 0 4px; font-size:1.4rem; color:var(--text); }
+  .zprofile-head .zsub{ color:var(--text-muted); font-size:.85rem; }
+  .zmeta{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+  .zmeta-item{
+    background:rgba(255,255,255,0.04); border:1px solid var(--card-border); border-radius:12px; padding:12px 14px;
+  }
+  .zmeta-item .zk{ font-size:.72rem; color:var(--purple-soft); text-transform:uppercase; letter-spacing:.5px; display:block; margin-bottom:4px; }
+  .zmeta-item .zv{ font-size:.92rem; color:var(--text); }
+  .zoverview{ line-height:1.75; color:var(--text); margin-bottom:20px; font-size:.95rem; }
+  .ztraits{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; }
+  .ztrait-block h4{ margin:0 0 10px; font-size:.9rem; letter-spacing:.3px; }
+  .ztrait-block.pos h4{ color:#8fe3a5; }
+  .ztrait-block.neg h4{ color:#e89aa0; }
+  .tag-list{ display:flex; flex-wrap:wrap; gap:8px; }
+  .tag{ padding:6px 13px; border-radius:999px; font-size:.8rem; border:1px solid; }
+  .tag.pos{ color:#8fe3a5; border-color:rgba(143,227,165,0.4); background:rgba(143,227,165,0.08); }
+  .tag.neg{ color:#e89aa0; border-color:rgba(232,154,160,0.4); background:rgba(232,154,160,0.08); }
+  .tag.neutral{ color:var(--gold-soft); border-color:rgba(232,200,118,0.4); background:rgba(232,200,118,0.08); }
+
+  .date-pick{ display:flex; gap:10px; align-items:center; margin:20px 0; flex-wrap:wrap; }
+  input, select{
+    background:rgba(255,255,255,0.05); border:1px solid var(--card-border); color:var(--text);
+    padding:10px 14px; border-radius:10px; font-family:inherit; font-size:.92rem;
+  }
+  input::-webkit-calendar-picker-indicator{ filter:invert(1); }
+
+  .btn{
+    background:linear-gradient(135deg,var(--gold-soft),var(--gold)); color:#1a1228; border:none;
+    padding:11px 22px; border-radius:999px; font-weight:700; cursor:pointer; font-size:.92rem;
+    font-family:inherit; transition:.2s;
+  }
+  .btn:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+  .btn.ghost{ background:transparent; border:1px solid var(--gold); color:var(--gold-soft); }
+
+  .result-box{
+    margin-top:24px; padding:22px; border-radius:16px; border:1px dashed var(--card-border);
+    background:rgba(138,107,214,0.06); display:none;
+  }
+  .result-box.show{ display:block; animation:fadeIn .4s ease; }
+  .result-box h3{ margin-top:0; color:var(--gold-soft); }
+  .result-row{ display:flex; gap:10px; margin:10px 0; line-height:1.6; }
+  .result-row b{ min-width:110px; color:var(--purple-soft); flex-shrink:0; }
+
+  /* Tarot */
+  .category-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .category-btn{
+    background:rgba(255,255,255,0.03); border:1px solid var(--card-border); border-radius:14px;
+    padding:18px 12px; text-align:center; cursor:pointer; transition:.2s;
+  }
+  .category-btn:hover, .category-btn.selected{ border-color:var(--gold); background:rgba(232,200,118,0.08); transform:translateY(-3px); }
+  .category-btn .cicon{ font-size:1.6rem; display:block; margin-bottom:6px; }
+  .category-btn .clabel{ font-size:.86rem; }
+  .chosen-category{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+  .tarot-controls{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:26px; }
+  .spread-cards{ display:flex; gap:20px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+  .tcard{ width:140px; perspective:1000px; }
+  .tcard-inner{
+    position:relative; width:140px; height:220px; transform-style:preserve-3d; transition:transform .7s;
+  }
+  .tcard.flipped .tcard-inner{ transform:rotateY(180deg); }
+  .tcard-face{
+    position:absolute; inset:0; border-radius:14px; backface-visibility:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:10px;
+    border:1px solid var(--card-border);
+  }
+  .tcard-back{
+    background:
+      repeating-linear-gradient(45deg, rgba(232,200,118,0.08) 0 10px, rgba(138,107,214,0.08) 10px 20px),
+      linear-gradient(160deg,#1b1338,#2a1a4d);
+    font-size:2.4rem; color:var(--gold);
+  }
+  .tcard-front{
+    background:linear-gradient(160deg,#241a45,#150f2b); transform:rotateY(180deg);
+  }
+  .tcard-front .tsym{ font-size:2.2rem; }
+  .tcard-front .tname{ font-weight:700; color:var(--gold-soft); margin:6px 0 2px; font-size:.85rem; }
+  .tcard-front .tori{ font-size:.72rem; color:var(--purple-soft); }
+  .tspread-label{ text-align:center; font-size:.78rem; color:var(--text-muted); margin-top:8px; }
+  .tmeaning{ margin-top:26px; display:grid; gap:14px; }
+  .tmeaning-item{ background:rgba(255,255,255,0.03); border:1px solid var(--card-border); border-radius:12px; padding:18px; }
+  .tmeaning-item b{ color:var(--gold-soft); }
+  .tmeaning-essence{ line-height:1.75; margin-top:8px; color:var(--text); font-size:.92rem; }
+  .tmeaning-category{ margin-top:12px; padding-top:12px; border-top:1px dashed rgba(255,255,255,0.12); line-height:1.7; color:var(--text-muted); font-size:.9rem; }
+  .tmeaning-category b{ color:var(--purple-soft); }
+  .tmeaning-imagery{ margin-top:6px; margin-bottom:10px; padding-bottom:12px; border-bottom:1px dashed rgba(255,255,255,0.1); line-height:1.75; color:var(--text-muted); font-size:.88rem; font-style:italic; }
+  .tmeaning-imagery b{ color:var(--gold-soft); font-style:normal; }
+
+  .tarot-synthesis{ display:none; margin-top:10px; }
+  .tarot-synthesis.show{ display:block; }
+  .synthesis-block{
+    background:linear-gradient(160deg, rgba(232,200,118,0.08), rgba(138,107,214,0.06));
+    border:1px solid var(--gold); border-radius:16px; padding:22px; margin-bottom:16px; animation:fadeIn .5s ease;
+  }
+  .synthesis-block h4{ margin:0 0 10px; color:var(--gold-soft); font-size:1rem; display:flex; align-items:center; gap:8px; }
+  .synthesis-block p{ margin:0; line-height:1.85; color:var(--text); font-size:.94rem; }
+  .synthesis-block p b{ color:var(--gold-soft); }
+
+  /* Natal chart */
+  .natal-form{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:10px; }
+  .natal-form label{ display:block; font-size:.78rem; color:var(--text-muted); margin-bottom:6px; }
+  .natal-wrap{ display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start; margin-top:24px; }
+  #natalSvgHolder{ flex:0 0 auto; }
+  .natal-info{ flex:1; min-width:240px; }
+  .planet-row{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:.88rem; }
+  .planet-row span:first-child{ color:var(--purple-soft); }
+
+  /* Numerology */
+  .num-result{ display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+  .num-circle{
+    width:110px; height:110px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:2.4rem; font-weight:800;
+    background:radial-gradient(circle at 30% 30%, var(--gold-soft), var(--purple));
+    color:#1a1228; font-family:'Playfair Display', serif;
+  }
+  .num-sections{ margin-top:24px; display:grid; gap:14px; }
+  .num-section-block{
+    background:rgba(255,255,255,0.03); border:1px solid var(--card-border); border-radius:12px; padding:16px 18px;
+  }
+  .num-section-block h4{ margin:0 0 8px; font-size:.86rem; color:var(--gold-soft); display:flex; align-items:center; gap:7px; letter-spacing:.2px; }
+  .num-section-block p{ margin:0; line-height:1.8; color:var(--text); font-size:.92rem; }
+
+  footer{
+    position:relative; z-index:1; text-align:center; padding:30px 5vw 50px;
+    color:var(--text-muted); font-size:.78rem; line-height:1.7;
+  }
+  footer b{ color:var(--purple-soft); }
+
+  @media(max-width:640px){
+    .planet-row{ font-size:.8rem; }
+    header{ padding:14px 4vw; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<header>
+  <div class="brand">✨ Huyền Bí</div>
+  <nav id="mainNav">
+    <button data-tab="home" class="active">Trang chủ</button>
+    <button data-tab="zodiac">Tử Vi 12 Cung</button>
+    <button data-tab="tarot">Rút Bài Tarot</button>
+    <button data-tab="natal">Bản Đồ Sao</button>
+    <button data-tab="numerology">Thần Số Học</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <section class="tab active" id="tab-home">
+    <div class="hero">
+      <div class="eyebrow">Chiêm tinh · Tarot · Thần số học</div>
+      <h1>Khám phá vận mệnh của bạn</h1>
+      <p>Xem tử vi 12 cung hoàng đạo, rút bài Tarot, đọc bản đồ sao cá nhân và tính thần số học — tất cả trong một nơi, chỉ để giải trí và chiêm nghiệm.</p>
+      <div class="hero-cards">
+        <div class="hero-card" onclick="switchTab('zodiac')">
+          <span class="icon">♈</span>
+          <h3>Tử Vi 12 Cung</h3>
+          <p>Chọn cung hoàng đạo của bạn để xem vận trình tình yêu, sự nghiệp và sức khỏe hôm nay.</p>
+        </div>
+        <div class="hero-card" onclick="switchTab('tarot')">
+          <span class="icon">🃏</span>
+          <h3>Rút Bài Tarot</h3>
+          <p>Đặt câu hỏi trong đầu và rút 1 hoặc 3 lá bài để nhận thông điệp từ vũ trụ.</p>
+        </div>
+        <div class="hero-card" onclick="switchTab('natal')">
+          <span class="icon">🪐</span>
+          <h3>Bản Đồ Sao</h3>
+          <p>Nhập ngày giờ sinh để dựng bản đồ sao cá nhân với vị trí các hành tinh.</p>
+        </div>
+        <div class="hero-card" onclick="switchTab('numerology')">
+          <span class="icon">🔢</span>
+          <h3>Thần Số Học</h3>
+          <p>Tính con số chủ đạo (Life Path Number) từ ngày sinh và khám phá ý nghĩa.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ZODIAC -->
+  <section class="tab" id="tab-zodiac">
+    <div class="card">
+      <h2 class="section-title">Tử Vi 12 Cung Hoàng Đạo</h2>
+      <p class="sub">Chọn cung của bạn bên dưới, hoặc nhập ngày sinh để hệ thống tự nhận diện.</p>
+
+      <div class="date-pick">
+        <label style="color:var(--text-muted); font-size:.85rem;">Không biết cung của mình?</label>
+        <input type="date" id="zodiacDateInput">
+        <button class="btn ghost" onclick="detectZodiacFromDate()">Nhận diện</button>
+      </div>
+
+      <div class="zodiac-grid" id="zodiacGrid"></div>
+
+      <div class="zprofile" id="zodiacProfile">
+        <div class="zprofile-head">
+          <div class="big-sym" id="zpSym"></div>
+          <div>
+            <h3 id="zpName"></h3>
+            <div class="zsub" id="zpRange"></div>
+          </div>
+        </div>
+        <div class="zmeta">
+          <div class="zmeta-item"><span class="zk">Nguyên tố</span><span class="zv" id="zpElement"></span></div>
+          <div class="zmeta-item"><span class="zk">Cung</span><span class="zv" id="zpModality"></span></div>
+          <div class="zmeta-item"><span class="zk">Hành tinh chủ quản</span><span class="zv" id="zpPlanet"></span></div>
+          <div class="zmeta-item"><span class="zk">Màu may mắn</span><span class="zv" id="zpColor"></span></div>
+          <div class="zmeta-item"><span class="zk">Vật phẩm may mắn</span><span class="zv" id="zpItem"></span></div>
+        </div>
+        <div class="num-sections" id="zSections"></div>
+      </div>
+
+      <div style="margin-top:24px; text-align:center;">
+        <button class="btn" id="revealFortuneBtn" onclick="revealFortune()">🔮 Xem vận mệnh hôm nay</button>
+      </div>
+
+      <div class="result-box" id="zodiacResult">
+        <h3 id="zodiacResultTitle"></h3>
+        <div class="result-row"><b>Tình yêu</b><span id="rLove"></span></div>
+        <div class="result-row"><b>Sự nghiệp</b><span id="rCareer"></span></div>
+        <div class="result-row"><b>Sức khỏe</b><span id="rHealth"></span></div>
+        <div class="result-row"><b>Lời khuyên</b><span id="rAdvice"></span></div>
+        <div class="result-row"><b>Số may mắn</b><span id="rNumber"></span></div>
+        <div class="result-row"><b>Màu may mắn</b><span id="rColor"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAROT -->
+  <section class="tab" id="tab-tarot">
+    <div class="card">
+      <h2 class="section-title">Rút Bài Tarot</h2>
+      <p class="sub">Trước tiên, hãy chọn lĩnh vực bạn muốn xem, sau đó tĩnh tâm nghĩ về câu hỏi của mình rồi rút bài.</p>
+      <div class="category-grid" id="tarotCategoryGrid"></div>
+
+      <div id="tarotDrawSection" style="display:none; margin-top:28px;">
+        <div class="chosen-category">
+          <span class="sub" style="margin:0;">Lĩnh vực đã chọn: <b id="chosenCategoryLabel" style="color:var(--gold-soft);"></b></span>
+          <button class="btn ghost" style="padding:5px 14px; font-size:.78rem;" onclick="resetCategory()">Đổi lĩnh vực</button>
+        </div>
+        <div class="tarot-controls">
+          <button class="btn" onclick="drawTarot(1)">Rút 1 lá — Thông điệp</button>
+          <button class="btn ghost" onclick="drawTarot(3)">Rút 3 lá — Quá khứ · Hiện tại · Tương lai</button>
+        </div>
+        <div class="spread-cards" id="spreadCards"></div>
+        <div class="tmeaning" id="tarotMeanings"></div>
+        <div class="tarot-synthesis" id="tarotSynthesis"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NATAL CHART -->
+  <section class="tab" id="tab-natal">
+    <div class="card">
+      <h2 class="section-title">Đọc Bản Đồ Sao (Natal Chart)</h2>
+      <p class="sub">Nhập thông tin sinh của bạn để dựng bản đồ sao mô phỏng — vị trí các hành tinh được minh họa mang tính tham khảo, giải trí.</p>
+      <div class="natal-form">
+        <div>
+          <label>Họ tên</label>
+          <input type="text" id="natalName" placeholder="VD: Nguyễn Văn A">
+        </div>
+        <div>
+          <label>Ngày sinh</label>
+          <input type="date" id="natalDate">
+        </div>
+        <div>
+          <label>Giờ sinh (nếu biết)</label>
+          <input type="time" id="natalTime">
+        </div>
+        <div>
+          <label>Nơi sinh</label>
+          <input type="text" id="natalPlace" placeholder="VD: Hà Nội">
+        </div>
+      </div>
+      <button class="btn" onclick="generateNatalChart()">🪐 Dựng bản đồ sao</button>
+
+      <div class="natal-wrap" id="natalOutput" style="display:none;">
+        <div id="natalSvgHolder"></div>
+        <div class="natal-info">
+          <h3 style="color:var(--gold-soft); margin-top:0;" id="natalHeading"></h3>
+          <div id="planetList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUMEROLOGY -->
+  <section class="tab" id="tab-numerology">
+    <div class="card">
+      <h2 class="section-title">Thần Số Học</h2>
+      <p class="sub">Nhập ngày sinh để tính Con Số Chủ Đạo (Life Path Number) và khám phá ý nghĩa của nó.</p>
+      <div class="date-pick">
+        <input type="date" id="numDateInput">
+        <button class="btn" onclick="calcNumerology()">Tính thần số</button>
+      </div>
+      <div class="result-box" id="numResult">
+        <div class="num-result">
+          <div class="num-circle" id="numCircle"></div>
+          <div>
+            <h3 id="numTitle" style="margin:0 0 8px;"></h3>
+          </div>
+        </div>
+        <div class="num-sections" id="numSections"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Website này được xây dựng chỉ nhằm mục đích <b>giải trí và tham khảo</b>, không mang cơ sở khoa học và không nên dùng để đưa ra các quyết định quan trọng trong cuộc sống.<br>
+  ✨ Huyền Bí — Xem Bói · Tử Vi · Bản Đồ Sao
+</footer>
+
+<script>
+/* ---------- Starfield ---------- */
+(function(){
+  const holder = document.getElementById('stars');
+  const count = 140;
+  for(let i=0;i<count;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    const size = Math.random()*2.2+0.6;
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.top = Math.random()*100+'vh';
+    s.style.left = Math.random()*100+'vw';
+    s.style.animationDelay = (Math.random()*4)+'s';
+    s.style.animationDuration = (3+Math.random()*4)+'s';
+    holder.appendChild(s);
+  }
+})();
+
+/* ---------- Tabs ---------- */
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('#mainNav button').forEach(b=>{
+  b.addEventListener('click', ()=>switchTab(b.dataset.tab));
+});
+
+/* ---------- Seeded RNG helper (deterministic per input) ---------- */
+function hashSeed(str){
+  let h = 1779033703 ^ str.length;
+  for(let i=0;i<str.length;i++){
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return function(){
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- Zodiac data ---------- */
+const Z_SECTIONS = [
+  {key:'overview', label:'Đánh giá chung', icon:'🌟'},
+  {key:'personality', label:'Tính cách', icon:'🧠'},
+  {key:'strengths', label:'Điểm mạnh', icon:'✔'},
+  {key:'weaknesses', label:'Điểm yếu', icon:'✘'},
+  {key:'love', label:'Trong tình yêu', icon:'💕'},
+  {key:'career', label:'Trong công việc', icon:'💼'},
+  {key:'loyalty', label:'Độ chung thủy & Red Flag', icon:'🚩'},
+  {key:'likes', label:'Yêu thích', icon:'💛'},
+  {key:'dislikes', label:'Không thích', icon:'💔'},
+  {key:'celebrities', label:'Người nổi tiếng cùng chòm sao', icon:'🎬'},
+];
+
+const ZODIAC = [
+  {id:'aries', name:'Bạch Dương', sym:'♈', range:'21/3 - 19/4', start:[3,21], end:[4,19],
+    element:'Hỏa', modality:'Cung Khởi Đầu (Cardinal)', planet:'Sao Hỏa', luckyColor:'Đỏ', luckyItem:'Đá Thạch anh đỏ (Carnelian)',
+    overview:'Bạch Dương là chòm sao tiên phong của hoàng đạo — nhiệt huyết, thẳng thắn và luôn sẵn sàng lao vào thử thách đầu tiên. Họ hành động nhanh hơn suy nghĩ, tràn đầy năng lượng và có bản năng lãnh đạo tự nhiên, thích chinh phục hơn là chờ đợi.',
+    personality:'Bạch Dương sở hữu nguồn năng lượng dồi dào và tinh thần cạnh tranh bẩm sinh, luôn muốn là người về đích đầu tiên trong bất kỳ cuộc chơi nào. Họ suy nghĩ đơn giản, hành động dứt khoát, ít khi vòng vo hay giấu diếm cảm xúc thật của mình. Sự bốc đồng đôi khi khiến họ hành động trước khi kịp cân nhắc hậu quả, nhưng chính sự chân thật và nhiệt huyết ấy lại là điều khiến người xung quanh khó lòng ghét bỏ họ.',
+    strengths:'Điểm mạnh của Bạch Dương là lòng dũng cảm hiếm ai sánh được, họ sẵn sàng xông pha vào những tình huống mà người khác còn e dè. Sự quyết đoán, tinh thần trung thực thẳng thắn và nguồn năng lượng tràn trề giúp họ trở thành người truyền lửa cho cả tập thể trong những giai đoạn khó khăn nhất.',
+    weaknesses:'Điểm yếu của Bạch Dương là tính nóng vội, dễ đưa ra quyết định khi chưa suy xét kỹ càng và thường thiếu kiên nhẫn với những việc đòi hỏi sự tỉ mỉ, lâu dài. Họ cũng dễ trở nên ích kỷ hoặc bốc đồng khi mọi việc không diễn ra theo đúng ý mình.',
+    love:'Trong tình yêu, Bạch Dương yêu nhiệt thành và chủ động theo đuổi đến cùng, không thích những trò chơi tâm lý vòng vo. Họ thể hiện tình cảm trực tiếp, mãnh liệt và luôn muốn là người dẫn dắt mối quan hệ. Tuy nhiên, sự nóng vội có thể khiến họ nhanh chán nếu cảm giác chinh phục ban đầu qua đi, nên cần học cách nuôi dưỡng cảm xúc bền lâu thay vì chỉ đắm chìm trong khoảnh khắc đầu tiên.',
+    career:'Trong công việc, Bạch Dương phù hợp với vai trò tiên phong, khởi xướng dự án hoặc dẫn dắt đội nhóm vượt qua thử thách. Họ làm việc hiệu quả nhất dưới áp lực và deadline gấp rút, nhưng dễ mất hứng thú với những công việc lặp đi lặp lại, thiếu tính cạnh tranh hay đổi mới.',
+    loyalty:'Về độ chung thủy, Bạch Dương khá trung thành khi đã thực sự cam kết, nhưng red flag cần lưu ý là tính nóng nảy bộc phát và xu hướng hành động theo cảm xúc nhất thời mà không lường trước hậu quả cho mối quan hệ. Họ cũng dễ mất kiên nhẫn và bỏ cuộc nhanh nếu cảm thấy mối quan hệ trở nên nhàm chán.',
+    likes:'Bạch Dương yêu thích sự thử thách, tốc độ, những khởi đầu mới mẻ và cảm giác chiến thắng sau nỗ lực hết mình. Họ cũng thích sự thẳng thắn, những cuộc thi đấu công bằng và không gian để tự do thể hiện bản thân.',
+    dislikes:'Họ ghét sự trì trệ, bị ra lệnh hoặc kiểm soát, những cuộc tranh luận vòng vo không đi đến kết quả, và cảm giác phải chờ đợi quá lâu cho bất cứ điều gì.',
+    celebrities:'Một số người nổi tiếng mang cung Bạch Dương gồm ca sĩ Lady Gaga (sinh 28/3), diễn viên Robert Downey Jr. (sinh 4/4) và Emma Watson (sinh 15/4) — những nhân vật nổi bật với sự quyết đoán và tinh thần tiên phong trong sự nghiệp.'},
+  {id:'taurus', name:'Kim Ngưu', sym:'♉', range:'20/4 - 20/5', start:[4,20], end:[5,20],
+    element:'Thổ', modality:'Cung Cố Định (Fixed)', planet:'Sao Kim', luckyColor:'Xanh lá', luckyItem:'Đá Ngọc lục bảo (Emerald)',
+    overview:'Kim Ngưu coi trọng sự ổn định, tiện nghi và cái đẹp. Họ kiên định theo đuổi mục tiêu, yêu thích cảm giác an toàn và thường có gu thẩm mỹ tinh tế trong ăn uống, nghệ thuật và cuộc sống thường ngày.',
+    personality:'Kim Ngưu là chòm sao của sự bền bỉ và thực tế, họ không thích những thay đổi đột ngột mà ưa chuộng nhịp sống chậm rãi, chắc chắn. Họ có gu thẩm mỹ tinh tế, yêu cái đẹp và tận hưởng những thú vui giác quan như ẩm thực ngon, âm nhạc hay hoặc không gian sống dễ chịu. Khi đã tin tưởng ai hoặc điều gì, Kim Ngưu gắn bó lâu dài và hiếm khi thay đổi lập trường dễ dàng.',
+    strengths:'Điểm mạnh của Kim Ngưu là sự kiên nhẫn bền bỉ, khả năng duy trì nỗ lực trong thời gian dài mà không nản lòng. Họ đáng tin cậy, thực tế trong cách giải quyết vấn đề, và có khả năng tạo dựng sự ổn định vững chắc cho bản thân cũng như những người xung quanh.',
+    weaknesses:'Điểm yếu của Kim Ngưu là sự bảo thủ, đôi khi cố chấp đến mức khó tiếp nhận góc nhìn mới. Họ cũng có xu hướng sở hữu quá mức trong các mối quan hệ, và một khi đã tức giận thì rất khó nguôi ngoai hay tha thứ nhanh chóng.',
+    love:'Trong tình yêu, Kim Ngưu yêu chậm nhưng chắc, họ cần thời gian để xây dựng lòng tin trước khi thực sự mở lòng. Một khi đã yêu, họ vô cùng chung thủy và luôn muốn mang lại cảm giác an toàn, ổn định cho đối phương thông qua sự chăm sóc thiết thực. Sự cứng đầu và ngại thay đổi đôi khi khiến mối quan hệ trở nên trì trệ nếu cả hai không cùng cố gắng làm mới cảm xúc.',
+    career:'Trong công việc, Kim Ngưu là những người làm việc chăm chỉ, có tổ chức và đặc biệt giỏi trong các lĩnh vực đòi hỏi sự kiên trì lâu dài. Họ không thích thay đổi công việc thường xuyên mà ưu tiên sự ổn định, môi trường làm việc rõ ràng và có lộ trình phát triển cụ thể.',
+    loyalty:'Về độ chung thủy, Kim Ngưu được xem là một trong những chòm sao trung thành nhất của hoàng đạo, họ hiếm khi phản bội khi đã cam kết. Tuy nhiên, red flag cần lưu ý là tính sở hữu và ghen tuông quá mức, đôi khi họ muốn kiểm soát đối phương chỉ vì nỗi sợ mất đi cảm giác an toàn đã xây dựng.',
+    likes:'Kim Ngưu yêu thích sự ổn định, những bữa ăn ngon, không gian sống thoải mái, nghệ thuật và thiên nhiên. Họ cũng thích được vuốt ve, chăm sóc và tận hưởng những khoảnh khắc chậm rãi, không vội vã.',
+    dislikes:'Họ ghét sự thay đổi đột ngột, bị thúc ép phải quyết định nhanh, môi trường hỗn loạn thiếu trật tự, và cảm giác bị phản bội lòng tin.',
+    celebrities:'Một số người nổi tiếng mang cung Kim Ngưu gồm ca sĩ Adele (sinh 5/5), Dwayne Johnson (sinh 2/5) và cầu thủ David Beckham (sinh 2/5) — những nhân vật được biết đến với sự kiên định, bền bỉ trong sự nghiệp.'},
+  {id:'gemini', name:'Song Tử', sym:'♊', range:'21/5 - 20/6', start:[5,21], end:[6,20],
+    element:'Khí', modality:'Cung Biến Động (Mutable)', planet:'Sao Thủy', luckyColor:'Vàng', luckyItem:'Đá Mã não (Agate)',
+    overview:'Song Tử thông minh, linh hoạt và luôn tò mò về thế giới xung quanh. Họ giao tiếp giỏi, thích học hỏi nhiều lĩnh vực cùng lúc và dễ dàng thích nghi với hoàn cảnh mới, nhưng cũng dễ chán nếu thiếu sự mới mẻ.',
+    personality:'Song Tử sở hữu trí óc nhanh nhạy và khả năng thích nghi đáng kinh ngạc, họ có thể chuyển từ chủ đề này sang chủ đề khác một cách liền mạch trong cùng một cuộc trò chuyện. Tính cách của họ mang hai mặt rõ rệt — vừa sôi nổi, hài hước lại vừa có lúc trầm tư, khó đoán, đúng như biểu tượng cặp song sinh của chòm sao này. Họ luôn khao khát những trải nghiệm và kiến thức mới, ghét sự nhàm chán hơn bất cứ điều gì.',
+    strengths:'Điểm mạnh của Song Tử là khả năng giao tiếp xuất sắc, tư duy linh hoạt và khả năng học hỏi nhanh ở nhiều lĩnh vực khác nhau cùng lúc. Họ dí dỏm, thông minh và luôn biết cách làm cho cuộc trò chuyện trở nên thú vị.',
+    weaknesses:'Điểm yếu của Song Tử là thiếu sự nhất quán, dễ thay đổi quyết định và khó cam kết lâu dài với một điều gì đó. Họ cũng có xu hướng nói nhiều hơn làm, và đôi khi hời hợt trong cảm xúc vì luôn bị phân tán sự chú ý.',
+    love:'Trong tình yêu, Song Tử cần một người bạn đời có thể trò chuyện, tranh luận và cùng khám phá những điều mới mẻ, vì họ dễ chán nếu mối quan hệ trở nên tẻ nhạt. Họ thể hiện tình cảm qua ngôn từ và sự dí dỏm nhiều hơn là những hành động lãng mạn truyền thống. Sự thiếu nhất quán trong cảm xúc đôi khi khiến đối phương khó nắm bắt được họ đang thực sự nghĩ gì.',
+    career:'Trong công việc, Song Tử phù hợp với môi trường năng động, đa nhiệm, nơi họ có thể vận dụng khả năng giao tiếp và tư duy linh hoạt của mình. Họ dễ mất hứng thú với công việc lặp lại một khuôn mẫu cố định trong thời gian dài.',
+    loyalty:'Về độ chung thủy, Song Tử có thể trung thành nếu tìm được người luôn khiến họ cảm thấy hứng thú về mặt trí tuệ, nhưng red flag lớn nhất là xu hướng dễ bị thu hút bởi những điều mới mẻ và có thể trở nên hai mặt, nói một đằng làm một nẻo khi cảm thấy mối quan hệ nhàm chán.',
+    likes:'Song Tử yêu thích những cuộc trò chuyện thú vị, sách báo, du lịch, mạng xã hội và bất cứ điều gì mới mẻ, kích thích trí tò mò. Họ cũng thích sự tự do trong giao tiếp và những người bạn có thể theo kịp nhịp tư duy nhanh của mình.',
+    dislikes:'Họ ghét sự nhàm chán, bị ép buộc phải cam kết cứng nhắc, những cuộc trò chuyện một chiều thiếu chiều sâu, và cảm giác bị giới hạn trong một khuôn khổ cố định.',
+    celebrities:'Một số người nổi tiếng mang cung Song Tử gồm diễn viên Angelina Jolie (sinh 4/6), Johnny Depp (sinh 9/6) và rapper Kanye West (sinh 8/6) — những nhân vật nổi bật với tài năng đa dạng và cá tính khó đoán.'},
+  {id:'cancer', name:'Cự Giải', sym:'♋', range:'21/6 - 22/7', start:[6,21], end:[7,22],
+    element:'Thủy', modality:'Cung Khởi Đầu (Cardinal)', planet:'Mặt Trăng', luckyColor:'Trắng bạc', luckyItem:'Đá Mặt Trăng (Moonstone)',
+    overview:'Cự Giải giàu tình cảm, nhạy cảm và luôn đặt gia đình lên hàng đầu. Trực giác của họ rất mạnh, dễ đồng cảm với người khác, nhưng cũng dễ bị tổn thương và hay hoài niệm về quá khứ.',
+    personality:'Cự Giải mang trong mình một thế giới nội tâm phong phú, họ cảm nhận mọi thứ sâu sắc hơn những gì thể hiện ra bên ngoài. Vẻ ngoài có thể trầm lặng hoặc dè dặt lúc đầu, nhưng khi đã tin tưởng ai đó, họ bộc lộ sự ấm áp và quan tâm chân thành hiếm có. Ký ức và cảm xúc gắn bó rất chặt chẽ với Cự Giải, khiến họ đôi khi khó buông bỏ những điều đã qua.',
+    strengths:'Điểm mạnh của Cự Giải là sự thấu cảm sâu sắc và bản năng chăm sóc, bảo vệ những người thân yêu một cách tận tụy. Trực giác nhạy bén giúp họ cảm nhận được cảm xúc của người khác ngay cả khi chưa nói ra thành lời.',
+    weaknesses:'Điểm yếu của Cự Giải là sự nhạy cảm quá mức khiến họ dễ tổn thương trước những lời nói vô tình, và xu hướng thu mình, phòng thủ khi cảm thấy bị đe dọa. Họ cũng dễ sống trong hoài niệm quá khứ, khó thoát ra khỏi những tổn thương cũ.',
+    love:'Trong tình yêu, Cự Giải là người bạn đời tận tụy, luôn muốn xây dựng một tổ ấm an toàn và tràn đầy yêu thương cho người mình yêu. Họ thể hiện tình cảm qua sự chăm sóc và quan tâm từng chi tiết nhỏ. Nhưng vì quá nhạy cảm, họ dễ tổn thương và thu mình lại nếu cảm thấy không được đáp lại tương xứng.',
+    career:'Trong công việc, Cự Giải làm việc tốt nhất trong môi trường như một gia đình, nơi có sự gắn kết tình cảm giữa các đồng nghiệp. Họ tận tâm, có trách nhiệm cao, nhưng dễ bị ảnh hưởng cảm xúc bởi không khí căng thẳng hoặc mâu thuẫn nơi công sở.',
+    loyalty:'Về độ chung thủy, Cự Giải là một trong những chòm sao chung thủy nhất khi đã trao trọn niềm tin, bởi họ coi trọng sự gắn bó gia đình hơn bất cứ điều gì. Red flag cần lưu ý là xu hướng giữ mãi những tổn thương cũ trong lòng, dễ trở nên hờn dỗi hoặc thao túng cảm xúc một cách thụ động khi không hài lòng.',
+    likes:'Cự Giải yêu thích không gian ấm cúng của gia đình, những kỷ niệm đẹp, ẩm thực gợi nhớ tuổi thơ và những mối quan hệ gắn bó lâu dài. Họ cũng thích được chăm sóc và bày tỏ tình cảm một cách chân thành.',
+    dislikes:'Họ ghét sự lạnh lùng, vô tâm, bị chỉ trích công khai trước đám đông, và cảm giác bị bỏ rơi hoặc không được coi trọng trong một mối quan hệ.',
+    celebrities:'Một số người nổi tiếng mang cung Cự Giải gồm ca sĩ Ariana Grande (sinh 26/6), diễn viên Tom Hanks (sinh 9/7) và Selena Gomez (sinh 22/7) — những nhân vật được công chúng yêu mến vì sự gần gũi, chân thành.'},
+  {id:'leo', name:'Sư Tử', sym:'♌', range:'23/7 - 22/8', start:[7,23], end:[8,22],
+    element:'Hỏa', modality:'Cung Cố Định (Fixed)', planet:'Mặt Trời', luckyColor:'Vàng gold', luckyItem:'Đá Mắt hổ (Tiger\'s Eye)',
+    overview:'Sư Tử tự tin, hào phóng và mang khí chất của một người đứng đầu. Họ thích tỏa sáng, truyền cảm hứng cho những người xung quanh và luôn hết mình vì những gì mình yêu thích.',
+    personality:'Sư Tử tỏa ra nguồn năng lượng rực rỡ, tự nhiên thu hút sự chú ý của người khác mà không cần cố gắng quá nhiều. Họ sống hào phóng, hết lòng với bạn bè và người thân, đồng thời luôn giữ vững lòng tự trọng cao trong mọi hoàn cảnh. Sư Tử cần được công nhận và trân trọng, và họ cũng sẵn sàng trao đi sự công nhận đó cho những người xứng đáng xung quanh mình.',
+    strengths:'Điểm mạnh của Sư Tử là sự tự tin bẩm sinh, lòng hào phóng và khả năng truyền cảm hứng mạnh mẽ cho những người xung quanh. Họ trung thành, nhiệt tình và luôn sẵn sàng đứng ra bảo vệ những người mình yêu thương.',
+    weaknesses:'Điểm yếu của Sư Tử là sự kiêu ngạo, đôi khi quá tự tin đến mức khó chấp nhận lời phê bình. Họ cũng có xu hướng cố chấp và cần được chú ý, tán dương liên tục, điều này có thể khiến người xung quanh cảm thấy mệt mỏi.',
+    love:'Trong tình yêu, Sư Tử yêu nồng nhiệt và hào phóng, luôn muốn mang đến những trải nghiệm lãng mạn, rực rỡ cho người mình yêu. Họ cần được tôn trọng và ngưỡng mộ trong mối quan hệ, và cũng sẵn sàng trao đi sự tôn trọng tương tự. Tuy nhiên, cái tôi lớn đôi khi khiến họ khó nhận lỗi hoặc nhượng bộ trong các cuộc tranh cãi.',
+    career:'Trong công việc, Sư Tử tỏa sáng ở những vị trí lãnh đạo hoặc cần sự xuất hiện trước đám đông, nơi tài năng và sự tự tin của họ được công nhận rõ ràng. Họ làm việc hết mình khi cảm thấy được trân trọng, nhưng dễ mất động lực nếu công sức không được ghi nhận xứng đáng.',
+    loyalty:'Về độ chung thủy, Sư Tử rất trung thành khi đã cam kết, bởi lòng tự trọng cao khiến họ coi phản bội là điều đáng xấu hổ. Red flag cần lưu ý là cái tôi quá lớn có thể khiến họ khó thừa nhận sai lầm, và đôi khi họ cần sự tán dương liên tục đến mức tạo áp lực cho đối phương.',
+    likes:'Sư Tử yêu thích sự công nhận, những khoảnh khắc tỏa sáng, sự sang trọng và các mối quan hệ chân thành, trung thành. Họ cũng thích làm điều tốt cho người khác khi có khả năng, vì điều đó khiến họ cảm thấy có giá trị.',
+    dislikes:'Họ ghét bị phớt lờ, bị chỉ trích trước mặt người khác, sự phản bội, và cảm giác không được tôn trọng trong bất kỳ mối quan hệ nào.',
+    celebrities:'Một số người nổi tiếng mang cung Sư Tử gồm diễn viên Jennifer Lawrence (sinh 15/8), ca sĩ Madonna (sinh 16/8) và cựu Tổng thống Mỹ Barack Obama (sinh 4/8) — những nhân vật nổi bật với sức hút cá nhân mạnh mẽ.'},
+  {id:'virgo', name:'Xử Nữ', sym:'♍', range:'23/8 - 22/9', start:[8,23], end:[9,22],
+    element:'Thổ', modality:'Cung Biến Động (Mutable)', planet:'Sao Thủy', luckyColor:'Xanh navy', luckyItem:'Đá Jasper xanh',
+    overview:'Xử Nữ tỉ mỉ, thực tế và luôn muốn hoàn thiện mọi thứ. Họ có khả năng phân tích sắc bén, làm việc chăm chỉ và đáng tin cậy, dù đôi khi quá khắt khe với bản thân và người khác.',
+    personality:'Xử Nữ có con mắt quan sát tinh tường, luôn để ý đến những chi tiết nhỏ nhất mà người khác thường bỏ qua. Họ sống có nguyên tắc, coi trọng sự hữu ích và luôn tìm cách cải thiện bản thân cũng như mọi thứ xung quanh. Đằng sau vẻ ngoài điềm tĩnh, lý trí là một trái tim ấm áp, luôn âm thầm quan tâm và giúp đỡ người khác theo cách thiết thực nhất.',
+    strengths:'Điểm mạnh của Xử Nữ là khả năng phân tích sắc bén, sự tỉ mỉ trong công việc và tinh thần trách nhiệm cao với mọi cam kết. Họ đáng tin cậy, khiêm tốn và luôn sẵn sàng giúp đỡ người khác một cách thiết thực.',
+    weaknesses:'Điểm yếu của Xử Nữ là sự cầu toàn quá mức, dễ trở nên khắt khe và hay chỉ trích cả bản thân lẫn người khác. Họ cũng dễ lo lắng thái quá về những chi tiết nhỏ nhặt, khiến bản thân căng thẳng không cần thiết.',
+    love:'Trong tình yêu, Xử Nữ thể hiện tình cảm qua những hành động chăm sóc thiết thực hơn là lời nói hoa mỹ, họ luôn để ý đến những nhu cầu nhỏ nhất của đối phương. Họ cần thời gian để tin tưởng và mở lòng, nhưng khi đã yêu thì rất chân thành và tận tụy. Tính cầu toàn đôi khi khiến họ khó chấp nhận những thiếu sót của người yêu.',
+    career:'Trong công việc, Xử Nữ là những người làm việc tỉ mỉ, có tổ chức và đáng tin cậy tuyệt đối trong việc xử lý chi tiết. Họ phù hợp với những công việc đòi hỏi độ chính xác cao, nhưng cần học cách chấp nhận sự không hoàn hảo để tránh áp lực quá mức.',
+    loyalty:'Về độ chung thủy, Xử Nữ rất trung thành và nghiêm túc trong các cam kết tình cảm. Red flag cần lưu ý là xu hướng chỉ trích quá mức, luôn muốn "sửa chữa" đối phương theo tiêu chuẩn của riêng mình, điều này có thể khiến người yêu cảm thấy không bao giờ đủ tốt trong mắt họ.',
+    likes:'Xử Nữ yêu thích sự gọn gàng, ngăn nắp, những kế hoạch rõ ràng và cảm giác hữu ích khi giúp đỡ được người khác. Họ cũng thích sự chính xác, những cuộc trò chuyện có chiều sâu và không gian sống sạch sẽ, có trật tự.',
+    dislikes:'Họ ghét sự lộn xộn, cẩu thả, những lời hứa suông không thực hiện, và cảm giác mất kiểm soát trong công việc hay cuộc sống.',
+    celebrities:'Một số người nổi tiếng mang cung Xử Nữ gồm ca sĩ Beyoncé (sinh 4/9), diễn viên Keanu Reeves (sinh 2/9) và Zendaya (sinh 1/9) — những nhân vật nổi bật với sự chỉn chu, chuyên nghiệp trong công việc.'},
+  {id:'libra', name:'Thiên Bình', sym:'♎', range:'23/9 - 22/10', start:[9,23], end:[10,22],
+    element:'Khí', modality:'Cung Khởi Đầu (Cardinal)', planet:'Sao Kim', luckyColor:'Hồng pastel', luckyItem:'Đá Thạch anh hồng (Rose Quartz)',
+    overview:'Thiên Bình yêu cái đẹp, sự công bằng và hài hòa trong mọi mối quan hệ. Họ giỏi ngoại giao, luôn cố gắng nhìn nhận đa chiều, nhưng đôi khi vì vậy mà khó đưa ra quyết định dứt khoát.',
+    personality:'Thiên Bình mang trong mình khát khao mãnh liệt về sự cân bằng và hài hòa, họ khó chịu khi phải chứng kiến xung đột hay bất công. Họ có gu thẩm mỹ tinh tế, cách cư xử duyên dáng và luôn biết cách khiến người đối diện cảm thấy thoải mái. Tuy nhiên, việc luôn cố gắng làm hài lòng tất cả mọi người đôi khi khiến chính họ đánh mất phương hướng của bản thân.',
+    strengths:'Điểm mạnh của Thiên Bình là khả năng ngoại giao khéo léo, óc thẩm mỹ tinh tế và tinh thần công bằng trong mọi quyết định. Họ giỏi lắng nghe nhiều góc nhìn khác nhau và luôn cố gắng tìm ra giải pháp hài hòa cho tất cả các bên.',
+    weaknesses:'Điểm yếu của Thiên Bình là sự do dự kéo dài khi phải đưa ra quyết định, và xu hướng né tránh xung đột đến mức chịu thiệt về phía mình. Họ cũng dễ phụ thuộc vào ý kiến người khác thay vì tin tưởng vào chính kiến của bản thân.',
+    love:'Trong tình yêu, Thiên Bình lãng mạn, tinh tế và luôn mong muốn một mối quan hệ cân bằng, hài hòa giữa hai bên. Họ chăm chút cho mối quan hệ bằng những cử chỉ ngọt ngào, tinh tế và không thích sự thô lỗ hay thiếu tôn trọng. Sự do dự của họ đôi khi khiến việc đưa ra những quyết định quan trọng trong tình yêu bị kéo dài không cần thiết.',
+    career:'Trong công việc, Thiên Bình phát huy tốt nhất ở những vai trò cần sự khéo léo trong giao tiếp, đàm phán hoặc liên quan đến thẩm mỹ, nghệ thuật. Họ làm việc hiệu quả trong môi trường hợp tác, hài hòa, nhưng có thể gặp khó khăn khi phải đưa ra quyết định một mình.',
+    loyalty:'Về độ chung thủy, Thiên Bình coi trọng sự cân bằng trong mối quan hệ và hiếm khi chủ động phản bội. Red flag cần lưu ý là xu hướng tránh né xung đột bằng cách nói dối vô hại hoặc giấu giếm cảm xúc thật để giữ hòa khí, điều này có thể tích tụ thành vấn đề lớn hơn về sau.',
+    likes:'Thiên Bình yêu thích cái đẹp, nghệ thuật, sự cân bằng, những mối quan hệ hài hòa và không gian sống thẩm mỹ. Họ cũng thích được khen ngợi một cách tinh tế và những cuộc trò chuyện lịch thiệp, có chiều sâu.',
+    dislikes:'Họ ghét sự thô lỗ, mất công bằng, xung đột gay gắt và phải đưa ra quyết định một mình mà không có ai tham khảo ý kiến.',
+    celebrities:'Một số người nổi tiếng mang cung Thiên Bình gồm Kim Kardashian (sinh 21/10), diễn viên Will Smith (sinh 25/9) và ca sĩ Gwen Stefani (sinh 3/10) — những nhân vật nổi bật với phong cách tinh tế và khả năng kết nối công chúng.'},
+  {id:'scorpio', name:'Bọ Cạp', sym:'♏', range:'23/10 - 21/11', start:[10,23], end:[11,21],
+    element:'Thủy', modality:'Cung Cố Định (Fixed)', planet:'Sao Diêm Vương', luckyColor:'Đỏ đậm / Đen', luckyItem:'Đá Obsidian (Hắc diện thạch)',
+    overview:'Bọ Cạp bí ẩn, đam mê mãnh liệt và có ý chí thép. Họ nhìn thấu bản chất sự việc bằng trực giác sắc bén, trung thành tuyệt đối với người mình tin tưởng nhưng cũng khó tha thứ khi bị phản bội.',
+    personality:'Bọ Cạp sở hữu chiều sâu cảm xúc và tâm lý phức tạp, họ hiếm khi để lộ hết con người thật của mình ngay từ đầu. Ánh mắt sắc sảo và trực giác nhạy bén giúp họ nhìn thấu động cơ thật sự đằng sau lời nói của người khác. Khi đã yêu thương hay căm ghét điều gì, Bọ Cạp dồn toàn bộ cảm xúc mãnh liệt vào đó, hiếm khi có trạng thái nửa vời.',
+    strengths:'Điểm mạnh của Bọ Cạp là ý chí kiên định phi thường, lòng trung thành tuyệt đối với những người họ tin tưởng và khả năng nhìn thấu bản chất vấn đề một cách sắc bén. Họ can đảm đối mặt với những điều khó khăn nhất mà người khác né tránh.',
+    weaknesses:'Điểm yếu của Bọ Cạp là tính đa nghi, dễ ghen tuông và có xu hướng cực đoan trong cảm xúc. Họ cũng rất khó tha thứ khi cảm thấy bị phản bội, đôi khi ôm giữ oán giận trong thời gian dài.',
+    love:'Trong tình yêu, Bọ Cạp yêu mãnh liệt, sâu sắc và đòi hỏi sự chân thành tuyệt đối từ đối phương. Họ trung thành hết mực khi đã trao trọn niềm tin, nhưng cũng cực kỳ nhạy cảm với bất kỳ dấu hiệu phản bội nào. Sự sở hữu và ghen tuông đôi khi trở thành rào cản khiến mối quan hệ trở nên ngột ngạt.',
+    career:'Trong công việc, Bọ Cạp có khả năng tập trung sâu và làm việc bền bỉ với những dự án phức tạp, đòi hỏi sự điều tra hoặc phân tích kỹ lưỡng. Họ không ngại đối đầu với thử thách lớn, nhưng cần học cách tin tưởng đồng đội thay vì tự mình ôm hết trách nhiệm.',
+    loyalty:'Về độ chung thủy, Bọ Cạp được xem là một trong những chòm sao chung thủy nhất khi đã cam kết, họ coi sự phản bội là điều không thể tha thứ. Red flag cần lưu ý là tính ghen tuông cực đoan và xu hướng muốn kiểm soát mọi khía cạnh trong mối quan hệ vì nỗi sợ bị tổn thương.',
+    likes:'Bọ Cạp yêu thích sự chân thành tuyệt đối, những bí mật được chia sẻ tin tưởng, chiều sâu cảm xúc và cảm giác được thấu hiểu trọn vẹn. Họ cũng thích khám phá những điều bí ẩn, chưa được biết đến.',
+    dislikes:'Họ ghét sự giả dối, phản bội, bị coi thường hoặc bị kiểm soát bởi người khác, và những mối quan hệ hời hợt thiếu chiều sâu.',
+    celebrities:'Một số người nổi tiếng mang cung Bọ Cạp gồm diễn viên Leonardo DiCaprio (sinh 11/11), Ryan Gosling (sinh 12/11) và ca sĩ Katy Perry (sinh 25/10) — những nhân vật được biết đến với chiều sâu nội tâm và sức hút bí ẩn.'},
+  {id:'sagittarius', name:'Nhân Mã', sym:'♐', range:'22/11 - 21/12', start:[11,22], end:[12,21],
+    element:'Hỏa', modality:'Cung Biến Động (Mutable)', planet:'Sao Mộc', luckyColor:'Tím', luckyItem:'Đá Thạch anh tím (Amethyst)',
+    overview:'Nhân Mã phóng khoáng, yêu tự do và luôn khao khát khám phá những chân trời mới. Họ lạc quan, thẳng thắn đến mức đôi khi vô tâm, và ghét bị bó buộc trong khuôn khổ cứng nhắc.',
+    personality:'Nhân Mã mang tinh thần phiêu lưu bẩm sinh, luôn khao khát mở rộng tầm nhìn qua những chuyến đi, kiến thức mới hoặc trải nghiệm văn hóa khác biệt. Họ lạc quan, hài hước và có khả năng truyền năng lượng tích cực cho bất kỳ ai xung quanh. Sự thẳng thắn đôi khi khiến lời nói của họ thiếu tế nhị, nhưng đó luôn xuất phát từ sự chân thành chứ không phải ác ý.',
+    strengths:'Điểm mạnh của Nhân Mã là tinh thần lạc quan không gì lay chuyển được, lòng trung thực và khả năng thích nghi với những nền văn hóa, môi trường khác nhau. Họ truyền cảm hứng tự do và luôn khuyến khích người khác mở rộng giới hạn của bản thân.',
+    weaknesses:'Điểm yếu của Nhân Mã là thiếu kiên nhẫn với những cam kết dài hạn, và đôi khi nói thẳng đến mức vô tình làm tổn thương người khác mà không nhận ra. Họ cũng có xu hướng hứa hẹn nhiều nhưng khó thực hiện đến cùng.',
+    love:'Trong tình yêu, Nhân Mã cần một người bạn đời tôn trọng không gian tự do của họ và cùng chia sẻ tinh thần khám phá. Họ chân thành, vui vẻ và mang đến nhiều trải nghiệm mới mẻ cho mối quan hệ. Nỗi sợ bị ràng buộc đôi khi khiến họ ngần ngại trước những cam kết nghiêm túc, lâu dài.',
+    career:'Trong công việc, Nhân Mã phù hợp với những vai trò cho phép họ di chuyển, khám phá hoặc tiếp xúc với nhiều nền văn hóa, ý tưởng khác nhau. Họ dễ mất hứng thú với công việc bàn giấy cố định, thiếu tính mới mẻ trong thời gian dài.',
+    loyalty:'Về độ chung thủy, Nhân Mã trung thành khi tìm được người thực sự phù hợp với tinh thần tự do của họ, nhưng red flag cần lưu ý là nỗi sợ cam kết và xu hướng rời bỏ mối quan hệ ngay khi cảm thấy bị gò bó hoặc mất đi cảm giác tự do cá nhân.',
+    likes:'Nhân Mã yêu thích du lịch, khám phá văn hóa mới, những cuộc trò chuyện triết lý sâu sắc và cảm giác tự do không bị ràng buộc. Họ cũng thích sự hài hước và những người bạn có cùng tinh thần phiêu lưu.',
+    dislikes:'Họ ghét bị gò bó trong khuôn khổ cứng nhắc, những quy tắc vô lý, sự giả tạo, và cảm giác bị kiểm soát chặt chẽ trong bất kỳ mối quan hệ nào.',
+    celebrities:'Một số người nổi tiếng mang cung Nhân Mã gồm ca sĩ Taylor Swift (sinh 13/12), diễn viên Brad Pitt (sinh 18/12) và Miley Cyrus (sinh 23/11) — những nhân vật nổi bật với tinh thần tự do, phóng khoáng trong sự nghiệp.'},
+  {id:'capricorn', name:'Ma Kết', sym:'♑', range:'22/12 - 19/1', start:[12,22], end:[1,19],
+    element:'Thổ', modality:'Cung Khởi Đầu (Cardinal)', planet:'Sao Thổ', luckyColor:'Đen / Nâu đất', luckyItem:'Đá Garnet',
+    overview:'Ma Kết kỷ luật, kiên trì và coi trọng thành tựu đạt được bằng nỗ lực thực sự. Họ có tư duy chiến lược dài hạn, chịu trách nhiệm cao, nhưng đôi khi quá nghiêm khắc với chính mình.',
+    personality:'Ma Kết mang trong mình sự chín chắn và nghiêm túc ngay từ khi còn trẻ, họ luôn nhìn xa trông rộng và lập kế hoạch kỹ lưỡng cho tương lai. Đằng sau vẻ ngoài trầm tĩnh, lý trí là một tham vọng mãnh liệt và ý chí không ngừng vươn lên. Ma Kết coi trọng danh dự, sự tôn trọng từ người khác, và họ sẵn sàng hy sinh những niềm vui trước mắt để đạt được thành công lâu dài.',
+    strengths:'Điểm mạnh của Ma Kết là tính kỷ luật thép, khả năng lập kế hoạch chiến lược và sự kiên trì bền bỉ theo đuổi mục tiêu dài hạn. Họ đáng tin cậy tuyệt đối và có tinh thần trách nhiệm cao trong mọi việc được giao phó.',
+    weaknesses:'Điểm yếu của Ma Kết là xu hướng làm việc quá sức, khó cho phép bản thân nghỉ ngơi hoặc tận hưởng niềm vui hiện tại. Họ cũng dễ trở nên cứng nhắc, bi quan và đặt tiêu chuẩn quá cao cho cả bản thân lẫn người khác.',
+    love:'Trong tình yêu, Ma Kết thể hiện tình cảm một cách kín đáo, thực tế hơn là lãng mạn phô trương, họ coi trọng sự ổn định và cam kết lâu dài hơn cảm xúc bồng bột. Khi đã yêu, họ rất nghiêm túc và sẵn sàng xây dựng tương lai cùng đối phương. Sự kiệm lời trong việc bày tỏ cảm xúc đôi khi khiến đối phương cảm thấy khó nắm bắt được tình cảm thật của họ.',
+    career:'Trong công việc, Ma Kết là những người có tham vọng rõ ràng, làm việc có chiến lược và không ngại hy sinh thời gian, công sức để đạt được vị trí mong muốn. Họ thường đạt được thành công bền vững nhờ sự kiên trì theo đuổi mục tiêu dài hạn.',
+    loyalty:'Về độ chung thủy, Ma Kết rất trung thành và nghiêm túc trong các cam kết tình cảm, họ coi mối quan hệ như một dự án cần được đầu tư lâu dài. Red flag cần lưu ý là xu hướng đặt công việc lên trên tình cảm, và đôi khi lạnh lùng, khó bộc lộ cảm xúc khiến đối phương cảm thấy cô đơn.',
+    likes:'Ma Kết yêu thích sự nghiêm túc, những mục tiêu rõ ràng, thành tựu đạt được bằng nỗ lực thực sự và sự tôn trọng từ người khác. Họ cũng thích truyền thống, sự ổn định và những kế hoạch dài hạn có tính khả thi cao.',
+    dislikes:'Họ ghét sự lười biếng, thiếu trách nhiệm, những lời hứa suông và cảm giác bị coi thường vì chưa đạt được thành tựu như mong đợi.',
+    celebrities:'Một số người nổi tiếng mang cung Ma Kết gồm cựu Đệ nhất phu nhân Michelle Obama (sinh 17/1), Kate Middleton (sinh 9/1) và diễn viên Timothée Chalamet (sinh 27/12) — những nhân vật nổi bật với sự chín chắn và tham vọng rõ ràng.'},
+  {id:'aquarius', name:'Bảo Bình', sym:'♒', range:'20/1 - 18/2', start:[1,20], end:[2,18],
+    element:'Khí', modality:'Cung Cố Định (Fixed)', planet:'Sao Thiên Vương', luckyColor:'Xanh điện', luckyItem:'Đá Aquamarine',
+    overview:'Bảo Bình độc lập, sáng tạo và luôn nghĩ khác biệt so với số đông. Họ quan tâm đến những vấn đề lớn của cộng đồng, đề cao tự do cá nhân, nhưng đôi khi tỏ ra xa cách về mặt cảm xúc.',
+    personality:'Bảo Bình là chòm sao của những tư tưởng đi trước thời đại, họ luôn nhìn nhận vấn đề theo góc độ khác biệt so với số đông và không ngại đi ngược lại đám đông nếu tin điều đó là đúng. Họ coi trọng lý trí hơn cảm xúc, tôn thờ sự độc lập và tự do tư duy. Dù trông có vẻ thân thiện, hòa đồng, Bảo Bình thường giữ một khoảng cách cảm xúc nhất định ngay cả với những người thân thiết nhất.',
+    strengths:'Điểm mạnh của Bảo Bình là tư duy sáng tạo, độc lập và tầm nhìn nhân đạo hướng tới lợi ích chung của cộng đồng. Họ cởi mở với những ý tưởng mới và không ngại phá vỡ những quy tắc lỗi thời.',
+    weaknesses:'Điểm yếu của Bảo Bình là sự xa cách cảm xúc, đôi khi khó thể hiện tình cảm một cách ấm áp, gần gũi. Họ cũng có thể trở nên bướng bỉnh, khó đoán và thiếu nhất quán trong hành động.',
+    love:'Trong tình yêu, Bảo Bình cần một người bạn đời tôn trọng sự độc lập và không gian riêng của họ, đồng thời có thể cùng họ trò chuyện về những ý tưởng lớn lao. Họ thể hiện tình cảm theo cách riêng, không giống khuôn mẫu truyền thống, và cần thời gian để thực sự mở lòng về mặt cảm xúc. Sự xa cách đôi khi khiến đối phương cảm thấy khó nắm bắt được tình cảm thật của họ.',
+    career:'Trong công việc, Bảo Bình phù hợp với những lĩnh vực đòi hỏi sự đổi mới, sáng tạo hoặc mang tính cải cách xã hội. Họ làm việc tốt khi được trao quyền tự do sáng tạo, nhưng khó chịu với những quy trình cứng nhắc, lỗi thời.',
+    loyalty:'Về độ chung thủy, Bảo Bình trung thành theo cách riêng, họ ít khi phản bội nhưng cũng không dễ dàng bộc lộ sự cam kết rõ ràng. Red flag cần lưu ý là xu hướng né tránh cảm xúc, giữ khoảng cách ngay cả trong mối quan hệ thân thiết, khiến đối phương cảm thấy thiếu sự gắn kết sâu sắc.',
+    likes:'Bảo Bình yêu thích sự tự do, những ý tưởng đổi mới, công nghệ và các hoạt động vì cộng đồng, xã hội. Họ cũng thích những cuộc trò chuyện trí tuệ và những người bạn tôn trọng sự khác biệt của họ.',
+    dislikes:'Họ ghét sự gò bó, những quy tắc cứng nhắc lỗi thời, sự đeo bám tình cảm quá mức, và cảm giác bị ép buộc phải giống số đông.',
+    celebrities:'Một số người nổi tiếng mang cung Bảo Bình gồm cầu thủ Cristiano Ronaldo (sinh 5/2), ca sĩ Ed Sheeran (sinh 17/2) và Oprah Winfrey (sinh 29/1) — những nhân vật nổi bật với tư duy độc lập và ảnh hưởng tích cực tới cộng đồng.'},
+  {id:'pisces', name:'Song Ngư', sym:'♓', range:'19/2 - 20/3', start:[2,19], end:[3,20],
+    element:'Thủy', modality:'Cung Biến Động (Mutable)', planet:'Sao Hải Vương', luckyColor:'Xanh biển', luckyItem:'Ngọc trai (Pearl)',
+    overview:'Song Ngư mơ mộng, giàu trực giác và cảm nhận nghệ thuật sâu sắc. Họ đồng cảm với nỗi đau của người khác gần như bản năng, giàu lòng vị tha, nhưng đôi khi dễ trốn tránh thực tế vào thế giới tưởng tượng.',
+    personality:'Song Ngư sống bằng cảm xúc và trực giác nhiều hơn là lý trí, họ có khả năng cảm nhận năng lượng và tâm trạng của người khác một cách gần như siêu nhiên. Trí tưởng tượng phong phú khiến họ có thiên hướng nghệ thuật, mơ mộng và đôi khi sống trong thế giới nội tâm nhiều hơn thực tại. Lòng trắc ẩn của Song Ngư gần như vô hạn, khiến họ sẵn sàng hy sinh bản thân vì người khác mà không toan tính.',
+    strengths:'Điểm mạnh của Song Ngư là sự đồng cảm sâu sắc, trí tưởng tượng phong phú và lòng vị tha hiếm có. Họ nhạy bén về mặt nghệ thuật và có khả năng thấu hiểu cảm xúc người khác một cách trực giác.',
+    weaknesses:'Điểm yếu của Song Ngư là xu hướng trốn tránh thực tế khi mọi thứ trở nên quá khó khăn, và sự cả tin khiến họ dễ bị lợi dụng. Họ cũng thiếu quyết đoán, dễ bị cuốn theo cảm xúc của người khác mà quên đi nhu cầu của chính mình.',
+    love:'Trong tình yêu, Song Ngư yêu bằng cả trái tim, lãng mạn và sẵn sàng hy sinh rất nhiều vì người mình yêu. Họ nhạy cảm với mọi thay đổi nhỏ trong cảm xúc của đối phương và luôn muốn tạo ra một mối quan hệ đầy sự thấu hiểu, gắn kết tâm hồn. Tuy nhiên, họ dễ lý tưởng hóa người yêu và thất vọng khi thực tế không như mơ mộng.',
+    career:'Trong công việc, Song Ngư phù hợp với những lĩnh vực đòi hỏi sự sáng tạo, trực giác hoặc mang tính chữa lành, giúp đỡ người khác. Họ làm việc tốt trong môi trường yên bình, nhân văn, nhưng dễ bị choáng ngợp trong môi trường cạnh tranh khốc liệt, thiếu cảm xúc.',
+    loyalty:'Về độ chung thủy, Song Ngư rất chung thủy và tận tụy khi đã yêu, họ hiếm khi chủ động phản bội vì trái tim nhạy cảm không cho phép làm tổn thương người khác. Red flag cần lưu ý là xu hướng trốn tránh vấn đề bằng cách sống trong ảo tưởng thay vì đối mặt trực tiếp, hoặc dễ bị cuốn vào các mối quan hệ không lành mạnh vì quá cả tin.',
+    likes:'Song Ngư yêu thích âm nhạc, nghệ thuật, những câu chuyện giàu cảm xúc và không gian yên tĩnh để mơ mộng. Họ cũng thích giúp đỡ người khác và những mối quan hệ có chiều sâu tâm hồn.',
+    dislikes:'Họ ghét sự thô lỗ, môi trường quá thực dụng thiếu cảm xúc, bị lợi dụng lòng tốt, và cảm giác phải đối mặt với xung đột gay gắt.',
+    celebrities:'Một số người nổi tiếng mang cung Song Ngư gồm ca sĩ Rihanna (sinh 20/2), Justin Bieber (sinh 1/3) và nhà bác học Albert Einstein (sinh 14/3) — những nhân vật nổi bật với trí tưởng tượng phong phú và tầm ảnh hưởng sâu rộng.'},
+];
+
+const zodiacGrid = document.getElementById('zodiacGrid');
+ZODIAC.forEach(z=>{
+  const el = document.createElement('div');
+  el.className='zsign';
+  el.dataset.id=z.id;
+  el.innerHTML = `<span class="sym">${z.sym}</span><div class="nm">${z.name}</div><div class="rg">${z.range}</div>`;
+  el.addEventListener('click', ()=>selectZodiac(z.id));
+  zodiacGrid.appendChild(el);
+});
+let selectedZodiac = null;
+function selectZodiac(id){
+  selectedZodiac = id;
+  document.querySelectorAll('.zsign').forEach(e=>e.classList.toggle('selected', e.dataset.id===id));
+  renderZodiacProfile(id);
+}
+
+function renderZodiacProfile(id){
+  const z = ZODIAC.find(x=>x.id===id);
+  if(!z) return;
+  document.getElementById('zpSym').textContent = z.sym;
+  document.getElementById('zpName').textContent = z.name;
+  document.getElementById('zpRange').textContent = z.range;
+  document.getElementById('zpElement').textContent = z.element;
+  document.getElementById('zpModality').textContent = z.modality;
+  document.getElementById('zpPlanet').textContent = z.planet;
+  document.getElementById('zpColor').textContent = z.luckyColor;
+  document.getElementById('zpItem').textContent = z.luckyItem;
+  document.getElementById('zSections').innerHTML = Z_SECTIONS.map(s=>`
+    <div class="num-section-block">
+      <h4>${s.icon} ${s.label}</h4>
+      <p>${z[s.key]}</p>
+    </div>
+  `).join('');
+  document.getElementById('zodiacProfile').classList.add('show');
+}
+function detectZodiacFromDate(){
+  const v = document.getElementById('zodiacDateInput').value;
+  if(!v) return;
+  const d = new Date(v+'T00:00:00');
+  const m = d.getMonth()+1, day = d.getDate();
+  const found = ZODIAC.find(z=>{
+    const [sm,sd]=z.start, [em,ed]=z.end;
+    if(sm<=em){ return (m>sm||(m===sm&&day>=sd)) && (m<em||(m===em&&day<=ed)); }
+    else { return (m===sm&&day>=sd)||(m===em&&day<=ed)||(m>sm)||(m<em); }
+  });
+  if(found) selectZodiac(found.id);
+}
+
+const FORTUNE = {
+  love:[
+    'Một cuộc trò chuyện bất ngờ có thể mở ra kết nối cảm xúc mới.',
+    'Hãy dành thời gian lắng nghe người thương thay vì chỉ nói ra suy nghĩ của mình.',
+    'Năng lượng tình cảm đang lên cao, đây là lúc tốt để bày tỏ lòng mình.',
+    'Đôi khi im lặng cũng là một cách yêu thương — đừng vội phán xét.',
+    'Một người quen cũ có thể quay lại với một câu chuyện chưa kể hết.',
+    'Sự chân thành sẽ là chìa khóa giúp mối quan hệ của bạn bền vững hơn hôm nay.'
+  ],
+  career:[
+    'Một cơ hội nhỏ xuất hiện có thể dẫn tới bước ngoặt lớn nếu bạn nắm bắt kịp thời.',
+    'Hãy cẩn trọng với những quyết định vội vàng liên quan đến tiền bạc hôm nay.',
+    'Sự kiên trì của bạn trong dự án gần đây sắp được đền đáp.',
+    'Một đồng nghiệp có thể mang đến góc nhìn mới giúp bạn giải quyết vấn đề đang gặp.',
+    'Đây là thời điểm tốt để lên kế hoạch dài hạn thay vì hành động gấp gáp.',
+    'Sự tự tin trình bày ý tưởng của bạn sẽ gây ấn tượng với người xung quanh.'
+  ],
+  health:[
+    'Hãy chú ý nghỉ ngơi đầy đủ, cơ thể bạn đang cần được phục hồi.',
+    'Một buổi đi bộ ngắn ngoài trời sẽ giúp tinh thần bạn nhẹ nhõm hơn nhiều.',
+    'Tránh thức khuya trong vài ngày tới để giữ năng lượng ổn định.',
+    'Uống đủ nước và ăn uống điều độ sẽ giúp bạn duy trì phong độ tốt.',
+    'Cảm xúc căng thẳng gần đây có thể ảnh hưởng giấc ngủ, hãy thử thiền nhẹ trước khi ngủ.',
+    'Sức khỏe hôm nay khá ổn định, đây là lúc tốt để bắt đầu một thói quen mới.'
+  ],
+  advice:[
+    'Hãy tin vào trực giác của mình, nó đang dẫn bạn đúng hướng.',
+    'Đừng ngại nói "không" với những điều không còn phù hợp với bạn nữa.',
+    'Buông bỏ một chút kỳ vọng sẽ giúp bạn nhẹ nhàng hơn trong hôm nay.',
+    'Một bước nhỏ hôm nay có thể là nền tảng cho thay đổi lớn ngày mai.',
+    'Hãy dành ít phút tĩnh lặng để lắng nghe chính mình trước khi hành động.',
+    'Sự biết ơn với những gì đang có sẽ mở ra thêm nhiều điều tốt đẹp.'
+  ],
+  colors:['Vàng gold','Tím than','Xanh lam','Đỏ ruby','Trắng ngà','Xanh ngọc','Hồng phấn','Bạc']
+};
+
+function revealFortune(){
+  if(!selectedZodiac){
+    alert('Vui lòng chọn một cung hoàng đạo trước nhé!');
+    return;
+  }
+  const z = ZODIAC.find(x=>x.id===selectedZodiac);
+  document.getElementById('zodiacResultTitle').textContent = `${z.sym} ${z.name} — Vận trình hôm nay`;
+  document.getElementById('rLove').textContent = FORTUNE.love[Math.floor(Math.random()*FORTUNE.love.length)];
+  document.getElementById('rCareer').textContent = FORTUNE.career[Math.floor(Math.random()*FORTUNE.career.length)];
+  document.getElementById('rHealth').textContent = FORTUNE.health[Math.floor(Math.random()*FORTUNE.health.length)];
+  document.getElementById('rAdvice').textContent = FORTUNE.advice[Math.floor(Math.random()*FORTUNE.advice.length)];
+  document.getElementById('rNumber').textContent = (Math.floor(Math.random()*99)+1);
+  document.getElementById('rColor').textContent = FORTUNE.colors[Math.floor(Math.random()*FORTUNE.colors.length)];
+  document.getElementById('zodiacResult').classList.add('show');
+}
+
+/* ---------- Tarot ---------- */
+const TAROT_CATEGORIES = [
+  {id:'love', label:'Tình yêu', icon:'💕'},
+  {id:'career', label:'Công việc', icon:'💼'},
+  {id:'study', label:'Học tập', icon:'📚'},
+  {id:'money', label:'Tiền bạc', icon:'💰'},
+  {id:'health', label:'Sức khỏe', icon:'🩺'},
+  {id:'general', label:'Đánh giá chung', icon:'🔮'},
+];
+
+const TAROT_DECK = [
+  {name:'The Fool — Kẻ Khờ', sym:'🃏', cats:{
+    general:{up:'Một khởi đầu hoàn toàn mới đang mở ra trước mắt bạn, tràn đầy khả năng nhưng cũng ẩn chứa những điều chưa biết. Đây là lúc để tin tưởng vào hành trình, bước đi với trái tim rộng mở thay vì lo sợ vấp ngã.', rev:'Bạn có thể đang hành động thiếu suy nghĩ hoặc ngần ngại không dám bước ra khỏi vùng an toàn. Cần cân nhắc kỹ hơn trước khi lao vào điều mới để tránh rủi ro không đáng có.'},
+    love:{up:'Một mối quan hệ mới mẻ, tự nhiên và tràn đầy hứng khởi có thể bắt đầu — hãy cởi mở đón nhận mà không quá đặt nặng kỳ vọng.', rev:'Bạn hoặc đối phương đang thiếu nghiêm túc hoặc ngại cam kết, dễ dẫn đến hiểu lầm nếu không rõ ràng cảm xúc.'},
+    career:{up:'Cơ hội nghề nghiệp mới xuất hiện, phù hợp để thử sức ở lĩnh vực chưa từng làm hoặc khởi nghiệp táo bạo.', rev:'Quyết định vội vàng trong công việc có thể gây rủi ro, nên cân nhắc kỹ hơn về kế hoạch trước khi hành động.'},
+    study:{up:'Tinh thần ham học hỏi cái mới đang lên cao, đây là thời điểm tốt để bắt đầu một môn học hay kỹ năng mới.', rev:'Dễ mất tập trung hoặc học theo cảm hứng nhất thời mà thiếu kế hoạch dài hạn, cần kỷ luật hơn.'},
+    money:{up:'Một khoản thu nhập hoặc cơ hội tài chính bất ngờ có thể xuất hiện, nhưng đừng chi tiêu quá đà vì hứng khởi.', rev:'Rủi ro tài chính do quyết định bốc đồng, nên tránh đầu tư mạo hiểm lúc này.'},
+    health:{up:'Năng lượng cơ thể dồi dào, thích hợp để thử một hoạt động thể chất mới mẻ.', rev:'Cẩn trọng với những hành động liều lĩnh có thể ảnh hưởng đến sức khỏe, đừng chủ quan.'}}},
+  {name:'The Magician — Pháp Sư', sym:'🪄', cats:{
+    general:{up:'Bạn đang sở hữu đầy đủ công cụ, kỹ năng và ý chí để biến ý tưởng thành hiện thực. Đây là thời điểm mạnh mẽ để hành động có chủ đích và thể hiện năng lực bản thân.', rev:'Năng lượng đang bị phân tán hoặc bạn chưa thực sự tận dụng hết khả năng của mình, có thể do thiếu tự tin hoặc chưa rõ mục tiêu thật sự.'},
+    love:{up:'Bạn có khả năng chủ động tạo ra kết nối ý nghĩa, thể hiện bản thân một cách chân thực và cuốn hút.', rev:'Có thể đang có sự thao túng hoặc thiếu chân thành trong mối quan hệ, cần tỉnh táo nhận diện.'},
+    career:{up:'Đây là lúc lý tưởng để khởi động dự án mới, tận dụng kỹ năng chuyên môn để tạo dấu ấn.', rev:'Thiếu kế hoạch rõ ràng khiến nỗ lực chưa mang lại kết quả như mong đợi, cần tập trung lại mục tiêu.'},
+    study:{up:'Khả năng tiếp thu và vận dụng kiến thức đang ở mức cao, thuận lợi để chinh phục kỹ năng mới.', rev:'Dễ học lan man, thiếu phương pháp, cần một kế hoạch học tập cụ thể hơn để đạt hiệu quả.'},
+    money:{up:'Bạn có đủ nguồn lực và sự khéo léo để gia tăng thu nhập nếu hành động quyết đoán.', rev:'Cẩn thận với những lời hứa hẹn tài chính không thực tế hoặc thiếu minh bạch.'},
+    health:{up:'Ý chí mạnh mẽ giúp bạn duy trì kỷ luật trong việc chăm sóc sức khỏe bản thân.', rev:'Cơ thể có thể đang phát tín hiệu cảnh báo mà bạn đang phớt lờ, nên lắng nghe kỹ hơn.'}}},
+  {name:'The High Priestess — Nữ Tư Tế', sym:'🌙', cats:{
+    general:{up:'Trực giác của bạn đang rất nhạy bén, hãy tin vào tiếng nói bên trong thay vì chỉ dựa vào lý trí. Có những điều chưa được nói ra nhưng bạn hoàn toàn có thể cảm nhận được.', rev:'Bạn có thể đang bỏ lỡ tín hiệu quan trọng vì quá bận rộn với logic hoặc đang che giấu cảm xúc thật của chính mình.'},
+    love:{up:'Sự thấu hiểu sâu sắc và kết nối tâm hồn đang hiện diện, hãy lắng nghe cảm xúc thay vì phán xét vội vàng.', rev:'Có điều gì đó chưa được nói thẳng trong mối quan hệ, sự thiếu giao tiếp có thể gây khoảng cách.'},
+    career:{up:'Trực giác nghề nghiệp của bạn đang dẫn đường đúng hướng, hãy tin vào cảm nhận khi đưa ra quyết định.', rev:'Thông tin bị che giấu hoặc bạn đang bỏ qua dấu hiệu cảnh báo quan trọng trong công việc.'},
+    study:{up:'Khả năng tiếp thu kiến thức trừu tượng, triết học hoặc mang tính nghiên cứu sâu đang rất thuận lợi.', rev:'Bạn có thể đang học một cách thụ động, thiếu chủ động đào sâu tìm hiểu bản chất vấn đề.'},
+    money:{up:'Trực giác tài chính khá tốt lúc này, nhưng nên kết hợp với phân tích thực tế trước khi quyết định.', rev:'Có nguy cơ bị lừa dối hoặc thiếu minh bạch trong các giao dịch tài chính, cần cẩn trọng.'},
+    health:{up:'Sức khỏe tinh thần cần được ưu tiên, hãy dành thời gian tĩnh lặng để phục hồi năng lượng nội tâm.', rev:'Cảm xúc bị dồn nén có thể ảnh hưởng đến sức khỏe thể chất, đừng né tránh cảm xúc thật của mình.'}}},
+  {name:'The Empress — Nữ Hoàng', sym:'👑', cats:{
+    general:{up:'Sự sung túc, sáng tạo và nguồn năng lượng nuôi dưỡng đang nở rộ trong cuộc sống của bạn. Đây là giai đoạn thuận lợi để phát triển những gì bạn đã gieo trồng.', rev:'Có thể bạn đang mất cân bằng giữa việc chăm sóc người khác và chăm sóc chính mình, dẫn đến kiệt sức hoặc phụ thuộc quá mức.'},
+    love:{up:'Tình cảm ấm áp, gắn bó và đầy sự quan tâm chân thành đang hiện diện trong mối quan hệ của bạn.', rev:'Sự phụ thuộc cảm xúc quá mức hoặc ghen tuông có thể đang gây căng thẳng cho mối quan hệ.'},
+    career:{up:'Sự sáng tạo và khả năng phát triển ý tưởng đang mang lại kết quả tích cực trong công việc.', rev:'Thiếu tổ chức hoặc trì trệ trong công việc do thiếu động lực, cần tìm lại nguồn cảm hứng.'},
+    study:{up:'Việc học tập diễn ra tự nhiên và hiệu quả khi bạn tạo được môi trường thoải mái, dễ chịu.', rev:'Dễ xao nhãng vì mải chăm lo cho người khác mà quên đi việc học của chính mình.'},
+    money:{up:'Tài chính đang trong giai đoạn sung túc, thuận lợi để đầu tư vào những gì mang lại giá trị lâu dài.', rev:'Chi tiêu quá tay cho người khác hoặc thiếu kế hoạch có thể khiến tài chính mất cân đối.'},
+    health:{up:'Cơ thể đang trong trạng thái cân bằng tốt, đây là lúc thích hợp để chăm sóc bản thân toàn diện.', rev:'Cần chú ý nghỉ ngơi nhiều hơn, tránh kiệt sức vì dành quá nhiều năng lượng chăm lo cho người khác.'}}},
+  {name:'The Emperor — Hoàng Đế', sym:'🏛️', cats:{
+    general:{up:'Kỷ luật, cấu trúc vững chắc và tư duy chiến lược đang giúp bạn kiểm soát tốt tình hình. Đây là lúc để khẳng định vị thế bằng sự ổn định và trách nhiệm.', rev:'Sự kiểm soát quá mức hoặc cứng nhắc đang gây áp lực cho bạn hoặc những người xung quanh, cần linh hoạt hơn.'},
+    love:{up:'Bạn hoặc đối phương đang mang lại cảm giác an toàn, vững chãi và có trách nhiệm trong mối quan hệ.', rev:'Sự áp đặt hoặc kiểm soát quá mức có thể khiến đối phương cảm thấy ngột ngạt.'},
+    career:{up:'Vai trò lãnh đạo, quản lý hoặc vị trí có quyền quyết định đang mở ra thuận lợi cho bạn.', rev:'Phong cách làm việc độc đoán có thể gây mâu thuẫn với đồng nghiệp hoặc cấp dưới.'},
+    study:{up:'Kỷ luật học tập nghiêm túc đang mang lại kết quả rõ rệt, hãy duy trì lộ trình đã đặt ra.', rev:'Áp lực tự đặt ra quá cao có thể khiến việc học trở nên căng thẳng không cần thiết.'},
+    money:{up:'Khả năng quản lý tài chính chặt chẽ đang giúp bạn xây dựng nền tảng vững chắc lâu dài.', rev:'Kiểm soát tài chính quá mức có thể khiến bạn bỏ lỡ cơ hội vì quá thận trọng.'},
+    health:{up:'Kỷ luật trong sinh hoạt, ăn uống và luyện tập đang mang lại hiệu quả tích cực cho sức khỏe.', rev:'Làm việc quá sức và thiếu nghỉ ngơi có thể dẫn đến căng thẳng kéo dài, cần điều chỉnh nhịp sống.'}}},
+  {name:'The Lovers — Tình Nhân', sym:'💞', cats:{
+    general:{up:'Một lựa chọn quan trọng về mối quan hệ hoặc giá trị bản thân đang cần được đưa ra. Sự hòa hợp và kết nối chân thành đang được đề cao.', rev:'Mất cân bằng hoặc bất hòa trong mối quan hệ, có thể bạn đang phải đối diện với một lựa chọn khó khăn về giá trị sống.'},
+    love:{up:'Sự gắn kết sâu sắc, hòa hợp về cả tâm hồn lẫn giá trị sống đang hiện diện trong tình yêu.', rev:'Mâu thuẫn giá trị hoặc thiếu chung tiếng nói đang khiến mối quan hệ gặp thử thách.'},
+    career:{up:'Một sự hợp tác hoặc lựa chọn nghề nghiệp phù hợp với giá trị cá nhân đang mở ra.', rev:'Bạn có thể đang phân vân giữa hai lựa chọn công việc trái ngược nhau về giá trị.'},
+    study:{up:'Việc học cùng người khác hoặc tìm được người đồng hành học tập sẽ mang lại hiệu quả tốt.', rev:'Khó đưa ra quyết định giữa các lựa chọn ngành học hoặc hướng đi, cần xác định rõ giá trị bản thân.'},
+    money:{up:'Quyết định tài chính chung với đối tác hoặc người thân đang diễn ra thuận lợi nếu có sự đồng thuận.', rev:'Bất đồng quan điểm về tiền bạc với người thân hoặc đối tác có thể gây căng thẳng.'},
+    health:{up:'Sự cân bằng giữa thể chất và tinh thần đang được duy trì tốt nhờ những lựa chọn lành mạnh.', rev:'Xung đột nội tâm có thể đang ảnh hưởng đến sức khỏe tinh thần, cần tìm sự cân bằng.'}}},
+  {name:'The Chariot — Cỗ Xe', sym:'🏇', cats:{
+    general:{up:'Ý chí mạnh mẽ và sự tập trung đang giúp bạn vượt qua trở ngại để tiến thẳng về phía mục tiêu. Chiến thắng đang ở trong tầm tay nếu bạn giữ vững quyết tâm.', rev:'Bạn có thể đang mất phương hướng hoặc bị kéo về nhiều hướng khác nhau, thiếu sự kiểm soát cần thiết để tiến lên.'},
+    love:{up:'Bạn đang chủ động và quyết đoán trong việc theo đuổi hoặc phát triển mối quan hệ của mình.', rev:'Sự giằng co hoặc thiếu nhất quán trong cảm xúc có thể khiến mối quan hệ trở nên bấp bênh.'},
+    career:{up:'Quyết tâm và nỗ lực bền bỉ đang đưa sự nghiệp của bạn tiến về phía trước rõ rệt.', rev:'Thiếu định hướng rõ ràng khiến công sức bỏ ra chưa mang lại kết quả tương xứng.'},
+    study:{up:'Sự tập trung cao độ đang giúp bạn tiến bộ nhanh chóng trong việc học, hãy duy trì đà này.', rev:'Phân tâm bởi quá nhiều mục tiêu cùng lúc khiến việc học thiếu hiệu quả, cần thu hẹp trọng tâm.'},
+    money:{up:'Kế hoạch tài chính rõ ràng và quyết đoán đang giúp bạn tiến gần hơn tới mục tiêu tiền bạc.', rev:'Chi tiêu thiếu kiểm soát ở nhiều hướng khác nhau có thể khiến kế hoạch tài chính chệch hướng.'},
+    health:{up:'Nghị lực mạnh mẽ giúp bạn duy trì được các mục tiêu rèn luyện sức khỏe đã đặt ra.', rev:'Áp lực chạy theo quá nhiều mục tiêu cùng lúc có thể khiến cơ thể kiệt sức, cần giảm tốc.'}}},
+  {name:'Strength — Sức Mạnh', sym:'🦁', cats:{
+    general:{up:'Lòng can đảm dịu dàng, sự kiên nhẫn và nội lực bền bỉ sẽ giúp bạn chế ngự nghịch cảnh mà không cần dùng đến vũ lực. Đây là sức mạnh đến từ sự bao dung.', rev:'Bạn có thể đang nghi ngờ khả năng của bản thân hoặc để cảm xúc tiêu cực lấn át lý trí.'},
+    love:{up:'Sự kiên nhẫn, bao dung và thấu hiểu đang giúp bạn xây dựng mối quan hệ bền vững, sâu sắc.', rev:'Cảm giác bất an hoặc thiếu tự tin có thể đang ảnh hưởng đến cách bạn thể hiện tình cảm.'},
+    career:{up:'Sự bền bỉ và bình tĩnh trước áp lực đang giúp bạn xử lý công việc khó khăn một cách khéo léo.', rev:'Cảm giác nghi ngờ năng lực bản thân có thể đang cản trở bạn thể hiện hết khả năng.'},
+    study:{up:'Sự kiên trì vượt qua khó khăn trong học tập đang mang lại kết quả bền vững theo thời gian.', rev:'Mất tự tin vào khả năng học tập của bản thân có thể khiến bạn dễ nản lòng.'},
+    money:{up:'Sự kiên nhẫn trong quản lý tài chính đang giúp bạn từng bước đạt tới mục tiêu dài hạn.', rev:'Lo lắng thái quá về tiền bạc có thể khiến bạn đưa ra quyết định thiếu sáng suốt.'},
+    health:{up:'Nội lực bền bỉ đang giúp cơ thể bạn phục hồi tốt, sự kiên nhẫn sẽ mang lại kết quả.', rev:'Căng thẳng tâm lý kéo dài có thể đang bào mòn sức khỏe thể chất của bạn.'}}},
+  {name:'The Hermit — Ẩn Sĩ', sym:'🏮', cats:{
+    general:{up:'Đây là lúc để lùi lại, tự chiêm nghiệm và tìm câu trả lời từ chính bên trong bạn, thay vì tìm kiếm sự xác nhận từ người khác. Sự tĩnh lặng sẽ mang lại tuệ giác.', rev:'Bạn có thể đang cô lập bản thân quá mức hoặc né tránh những vấn đề cần đối mặt trực tiếp.'},
+    love:{up:'Bạn cần thời gian riêng để hiểu rõ cảm xúc thật của mình trước khi bước vào một mối quan hệ.', rev:'Sự khép kín quá mức có thể đang tạo khoảng cách không cần thiết với người bạn yêu thương.'},
+    career:{up:'Làm việc độc lập hoặc dành thời gian nghiên cứu sâu sẽ mang lại kết quả tốt hơn lúc này.', rev:'Cô lập bản thân khỏi đồng nghiệp có thể khiến bạn bỏ lỡ thông tin hoặc cơ hội quan trọng.'},
+    study:{up:'Tự học và nghiên cứu độc lập đang là phương pháp hiệu quả nhất với bạn trong giai đoạn này.', rev:'Học một mình quá lâu mà không trao đổi có thể khiến bạn bỏ lỡ góc nhìn quan trọng.'},
+    money:{up:'Xem xét lại tài chính một cách cẩn trọng, riêng tư sẽ giúp bạn đưa ra quyết định sáng suốt.', rev:'Né tránh nhìn thẳng vào vấn đề tài chính có thể khiến tình hình trở nên khó kiểm soát hơn.'},
+    health:{up:'Thời gian tĩnh lặng, thiền định sẽ giúp bạn phục hồi năng lượng tinh thần đáng kể.', rev:'Sự cô lập kéo dài có thể ảnh hưởng tiêu cực đến tâm trạng, đừng ngại tìm kiếm sự hỗ trợ.'}}},
+  {name:'Wheel of Fortune — Bánh Xe Số Mệnh', sym:'🎡', cats:{
+    general:{up:'Một bước ngoặt bất ngờ đang đến, mang theo vận may và cơ hội thay đổi tích cực. Hãy đón nhận sự chuyển động của cuộc sống thay vì cố gắng kiểm soát mọi thứ.', rev:'Bạn có thể đang cảm thấy mọi thứ nằm ngoài tầm kiểm soát, hoặc đang trải qua một giai đoạn không may mắn tạm thời.'},
+    love:{up:'Một bước ngoặt bất ngờ nhưng tích cực có thể xảy đến trong đời sống tình cảm của bạn.', rev:'Cảm giác bấp bênh hoặc thiếu ổn định trong mối quan hệ, mọi thứ dường như đang xoay chuyển liên tục.'},
+    career:{up:'Cơ hội nghề nghiệp bất ngờ đang xuất hiện, hãy sẵn sàng nắm bắt khi thời cơ đến.', rev:'Những thay đổi ngoài dự tính trong công việc có thể khiến bạn cảm thấy mất phương hướng tạm thời.'},
+    study:{up:'Một cơ hội học tập hoặc bước ngoặt thuận lợi bất ngờ xuất hiện, hãy tận dụng tốt thời điểm này.', rev:'Kế hoạch học tập có thể bị xáo trộn bởi yếu tố bất ngờ, cần linh hoạt điều chỉnh.'},
+    money:{up:'Vận may tài chính đang mỉm cười, có thể có khoản thu nhập hoặc cơ hội bất ngờ.', rev:'Biến động tài chính khó lường có thể xảy ra, nên có khoản dự phòng cho tình huống bất ngờ.'},
+    health:{up:'Sức khỏe có xu hướng cải thiện theo chiều hướng tích cực, một chu kỳ mới đang bắt đầu.', rev:'Sức khỏe có thể biến động thất thường, nên theo dõi cơ thể sát sao hơn trong giai đoạn này.'}}},
+  {name:'Justice — Công Lý', sym:'⚖️', cats:{
+    general:{up:'Sự công bằng, minh bạch và hệ quả tương xứng với những gì bạn đã làm đang được thể hiện rõ ràng. Đây là lúc để nhìn nhận sự việc một cách khách quan, đúng - sai rõ ràng.', rev:'Có thể đang tồn tại sự bất công, thiên vị hoặc một quyết định thiếu khách quan cần được xem xét lại.'},
+    love:{up:'Sự công bằng và tôn trọng lẫn nhau đang là nền tảng vững chắc cho mối quan hệ của bạn.', rev:'Mất cân bằng trong việc cho và nhận có thể đang khiến một bên cảm thấy không công bằng.'},
+    career:{up:'Nỗ lực của bạn đang được ghi nhận xứng đáng, các quyết định liên quan tới hợp đồng hay pháp lý sẽ thuận lợi.', rev:'Có thể đang tồn tại sự thiếu công bằng trong đánh giá công việc, cần lên tiếng bảo vệ quyền lợi của mình.'},
+    study:{up:'Sự nỗ lực học tập nghiêm túc của bạn sẽ được đền đáp bằng kết quả xứng đáng.', rev:'Cảm giác không được đánh giá công bằng trong học tập có thể khiến bạn nản lòng, hãy bình tĩnh nhìn nhận lại.'},
+    money:{up:'Các vấn đề tài chính, hợp đồng hay pháp lý đang có xu hướng được giải quyết công bằng, thuận lợi.', rev:'Cần cẩn trọng với các thỏa thuận tài chính thiếu rõ ràng, có thể dẫn đến tranh chấp.'},
+    health:{up:'Sự cân bằng giữa làm việc và nghỉ ngơi đang được duy trì hợp lý, tốt cho sức khỏe lâu dài.', rev:'Mất cân bằng giữa các khía cạnh cuộc sống có thể đang gây ảnh hưởng tiêu cực đến sức khỏe.'}}},
+  {name:'The Hanged Man — Người Treo Ngược', sym:'🙃', cats:{
+    general:{up:'Đây là lúc tạm dừng lại, nhìn nhận vấn đề từ một góc độ hoàn toàn khác thay vì cố gắng ép buộc mọi thứ diễn ra theo ý muốn. Sự buông bỏ đôi khi lại mang đến giải pháp.', rev:'Bạn có thể đang trì hoãn không cần thiết hoặc bám víu vào những điều đã không còn phù hợp, gây lãng phí thời gian.'},
+    love:{up:'Nhìn nhận mối quan hệ từ góc độ mới, kiên nhẫn chờ đợi thời điểm phù hợp thay vì vội vàng.', rev:'Sự trì trệ hoặc bế tắc trong mối quan hệ có thể đang khiến cả hai cảm thấy mệt mỏi.'},
+    career:{up:'Tạm dừng để đánh giá lại chiến lược công việc sẽ giúp bạn tìm ra hướng đi hiệu quả hơn.', rev:'Sự trì hoãn kéo dài đang khiến công việc bị đình trệ, cần một quyết định dứt khoát.'},
+    study:{up:'Thay đổi phương pháp học tập theo một góc nhìn mới có thể mang lại hiệu quả bất ngờ.', rev:'Cảm giác bế tắc trong học tập kéo dài có thể do bạn đang cố chấp với cách làm cũ.'},
+    money:{up:'Tạm hoãn các quyết định tài chính lớn lúc này sẽ giúp bạn có cái nhìn rõ ràng hơn.', rev:'Sự chần chừ trong các quyết định tài chính có thể khiến bạn bỏ lỡ thời điểm thích hợp.'},
+    health:{up:'Nghỉ ngơi, tạm dừng nhịp sống hối hả sẽ giúp cơ thể và tâm trí được phục hồi.', rev:'Trì hoãn việc chăm sóc sức khỏe có thể khiến vấn đề nhỏ trở nên nghiêm trọng hơn.'}}},
+  {name:'Death — Tử Thần', sym:'🕯️', cats:{
+    general:{up:'Một chu kỳ đang kết thúc để mở đường cho sự chuyển hóa và khởi đầu mới. Đây không phải điềm gở mà là dấu hiệu của sự đổi thay cần thiết để bạn phát triển.', rev:'Bạn có thể đang sợ hãi sự thay đổi, cố gắng bám giữ những gì đã không còn phù hợp với hiện tại.'},
+    love:{up:'Một giai đoạn trong mối quan hệ đang khép lại để nhường chỗ cho sự gắn kết sâu sắc hơn.', rev:'Sự sợ hãi thay đổi đang khiến bạn níu kéo một mối quan hệ đã không còn phù hợp.'},
+    career:{up:'Kết thúc một vai trò hoặc dự án cũ sẽ mở ra cơ hội nghề nghiệp phù hợp hơn với bạn.', rev:'Sự trì trệ do ngại thay đổi công việc có thể đang kìm hãm sự phát triển của bạn.'},
+    study:{up:'Buông bỏ phương pháp học cũ không còn hiệu quả sẽ giúp bạn tiếp cận kiến thức theo cách mới mẻ hơn.', rev:'Bám víu vào cách học cũ dù không còn hiệu quả có thể đang cản trở sự tiến bộ.'},
+    money:{up:'Kết thúc một khoản đầu tư hay thói quen chi tiêu cũ sẽ giúp tài chính của bạn lành mạnh hơn.', rev:'Sự trì hoãn trong việc cắt lỗ hoặc thay đổi thói quen tài chính có thể gây thiệt hại kéo dài.'},
+    health:{up:'Từ bỏ một thói quen không lành mạnh sẽ mở ra giai đoạn sức khỏe tốt hơn cho bạn.', rev:'Sợ đối mặt với việc cần thay đổi lối sống có thể đang ảnh hưởng tiêu cực đến sức khỏe.'}}},
+  {name:'Temperance — Tiết Chế', sym:'🕊️', cats:{
+    general:{up:'Sự cân bằng, hài hòa giữa các mặt đối lập trong cuộc sống đang được thiết lập. Kiên nhẫn pha trộn mọi yếu tố một cách từ tốn sẽ mang lại kết quả bền vững.', rev:'Bạn có thể đang mất cân bằng, làm mọi việc quá đà hoặc thiếu sự điều độ cần thiết trong cuộc sống.'},
+    love:{up:'Sự hài hòa, thấu hiểu và kiên nhẫn đang giúp mối quan hệ của bạn phát triển ổn định, bền lâu.', rev:'Mất cân bằng giữa nhu cầu của hai người có thể đang gây căng thẳng trong mối quan hệ.'},
+    career:{up:'Cách tiếp cận công việc điều độ, cân bằng giữa các ưu tiên đang mang lại hiệu quả tốt.', rev:'Làm việc quá sức hoặc thiếu tổ chức có thể đang khiến bạn mất cân bằng công việc - cuộc sống.'},
+    study:{up:'Việc học đều đặn, có kế hoạch cân bằng đang mang lại kết quả bền vững theo thời gian.', rev:'Học dồn dập hoặc thiếu điều độ có thể khiến bạn dễ kiệt sức và giảm hiệu quả tiếp thu.'},
+    money:{up:'Quản lý chi tiêu điều độ, cân bằng giữa tiết kiệm và hưởng thụ đang giúp tài chính ổn định.', rev:'Chi tiêu mất kiểm soát theo hai thái cực — quá tiết kiệm hoặc quá phung phí — cần điều chỉnh lại.'},
+    health:{up:'Lối sống điều độ, cân bằng giữa vận động và nghỉ ngơi đang mang lại sức khỏe tốt.', rev:'Sự mất cân bằng trong sinh hoạt, ăn uống có thể đang ảnh hưởng không tốt đến cơ thể.'}}},
+  {name:'The Devil — Ác Quỷ', sym:'🔗', cats:{
+    general:{up:'Đây là lời cảnh báo về những ràng buộc, cám dỗ hoặc thói quen xấu đang kìm hãm bạn. Nhận diện được sợi dây trói buộc là bước đầu tiên để giải thoát chính mình.', rev:'Bạn đang dần nhận ra và có xu hướng giải thoát khỏi những ràng buộc từng kìm hãm mình trong thời gian dài.'},
+    love:{up:'Sự phụ thuộc cảm xúc hoặc mối quan hệ độc hại có thể đang khiến bạn cảm thấy bị trói buộc.', rev:'Bạn đang dần lấy lại sự tự do và nhận thức rõ hơn về những gì không lành mạnh trong tình cảm.'},
+    career:{up:'Cảm giác bị mắc kẹt trong công việc không còn phù hợp nhưng ngại thay đổi vì sợ rủi ro.', rev:'Bạn đang dần thoát khỏi môi trường làm việc độc hại hoặc thói quen trì trệ để tiến về phía trước.'},
+    study:{up:'Thói quen học tập trì hoãn hoặc phụ thuộc vào thiết bị giải trí có thể đang cản trở bạn.', rev:'Bạn đang từng bước lấy lại kỷ luật, thoát khỏi những thói quen xấu ảnh hưởng đến việc học.'},
+    money:{up:'Cẩn thận với những khoản nợ hoặc thói quen chi tiêu mất kiểm soát có thể đang trói buộc bạn.', rev:'Bạn đang dần thoát khỏi áp lực nợ nần hoặc thói quen chi tiêu không lành mạnh trước đây.'},
+    health:{up:'Thói quen xấu như thức khuya, ăn uống thiếu điều độ có thể đang âm thầm ảnh hưởng sức khỏe.', rev:'Bạn đang có ý thức và bắt đầu từ bỏ những thói quen gây hại cho sức khỏe của mình.'}}},
+  {name:'The Tower — Tòa Tháp', sym:'⚡', cats:{
+    general:{up:'Một biến động bất ngờ có thể phá vỡ nền tảng cũ, nhưng đó là điều cần thiết để xây dựng lại điều gì đó vững chắc và chân thực hơn. Đừng sợ sự sụp đổ tạm thời.', rev:'Bạn có thể đang cố gắng chống lại một thay đổi cần thiết, hoặc lo sợ về một biến cố sắp xảy ra.'},
+    love:{up:'Một sự thật bất ngờ có thể làm thay đổi hoàn toàn cách nhìn của bạn về mối quan hệ hiện tại.', rev:'Bạn đang cố gắng níu giữ một mối quan hệ đã có dấu hiệu rạn nứt từ trước.'},
+    career:{up:'Một biến động bất ngờ trong công việc có thể xảy ra, nhưng sẽ mở đường cho hướng đi tốt hơn.', rev:'Sự lo sợ mất việc hoặc thay đổi lớn khiến bạn cố bám víu vào tình trạng hiện tại dù không ổn định.'},
+    study:{up:'Một thay đổi bất ngờ về hướng học tập hoặc ngành học có thể xảy đến, hãy đón nhận nó.', rev:'Bạn đang cố gắng tránh né một sự thật về việc học mà đáng lẽ cần đối mặt sớm hơn.'},
+    money:{up:'Một biến động tài chính bất ngờ có thể xảy ra, nên chuẩn bị quỹ dự phòng từ trước.', rev:'Bạn đang lo sợ về một cú sốc tài chính có thể xảy đến, cần chủ động kiểm soát rủi ro.'},
+    health:{up:'Một cảnh báo sức khỏe bất ngờ có thể xuất hiện, đây là lúc cần thay đổi ngay lập tức.', rev:'Bạn đang phớt lờ những dấu hiệu cảnh báo sức khỏe quan trọng, không nên trì hoãn thêm.'}}},
+  {name:'The Star — Ngôi Sao', sym:'⭐', cats:{
+    general:{up:'Hy vọng, niềm tin và sự chữa lành đang soi sáng con đường phía trước. Sau những khó khăn đã qua, đây là lúc để bạn tin tưởng vào tương lai tươi sáng hơn.', rev:'Bạn có thể đang mất niềm tin, cảm thấy thất vọng hoặc nghi ngờ liệu mọi thứ có thực sự tốt đẹp hơn không.'},
+    love:{up:'Niềm tin và hy vọng đang mang đến một giai đoạn nhẹ nhàng, chữa lành cho đời sống tình cảm của bạn.', rev:'Cảm giác thất vọng về tình yêu có thể khiến bạn tạm thời mất niềm tin vào các mối quan hệ.'},
+    career:{up:'Một tương lai nghề nghiệp đầy hứa hẹn đang mở ra, hãy tin tưởng vào con đường mình đã chọn.', rev:'Cảm giác mất phương hướng trong sự nghiệp có thể khiến bạn hoài nghi về mục tiêu của mình.'},
+    study:{up:'Nguồn cảm hứng học tập đang trở lại, đây là thời điểm tốt để theo đuổi ước mơ học thuật.', rev:'Mất động lực học tập có thể khiến bạn cảm thấy chán nản, hãy tìm lại lý do ban đầu của mình.'},
+    money:{up:'Triển vọng tài chính đang sáng sủa dần lên sau giai đoạn khó khăn, hãy kiên nhẫn thêm một chút.', rev:'Cảm giác bi quan về tài chính có thể khiến bạn bỏ lỡ những cơ hội đang dần xuất hiện.'},
+    health:{up:'Sức khỏe đang trên đà hồi phục tích cực, tinh thần lạc quan sẽ hỗ trợ quá trình chữa lành.', rev:'Mất niềm tin vào khả năng hồi phục có thể ảnh hưởng đến tinh thần điều trị của bạn.'}}},
+  {name:'The Moon — Mặt Trăng', sym:'🌕', cats:{
+    general:{up:'Trực giác nhạy bén đang dẫn dắt bạn, nhưng cũng có thể tồn tại những ảo tưởng hoặc điều chưa rõ ràng. Hãy tỉnh táo phân biệt giữa cảm xúc và sự thật khách quan.', rev:'Sự thật đang dần được hé lộ sau một giai đoạn mơ hồ, hoang mang hoặc lo lắng không rõ nguyên nhân.'},
+    love:{up:'Cảm xúc phức tạp, có thể có điều gì đó chưa rõ ràng trong mối quan hệ mà bạn cần thời gian để hiểu.', rev:'Những hiểu lầm hoặc nghi ngờ trong tình cảm đang dần được làm sáng tỏ, đừng vội kết luận.'},
+    career:{up:'Có thể có những thông tin chưa rõ ràng trong công việc, hãy thận trọng trước khi đưa ra quyết định.', rev:'Sự mơ hồ về định hướng nghề nghiệp đang dần được giải tỏa khi bạn nhìn nhận rõ ràng hơn.'},
+    study:{up:'Cảm giác lo lắng, thiếu tự tin về khả năng học tập có thể đang ảnh hưởng đến kết quả của bạn.', rev:'Sự hoang mang về ngành học hoặc phương pháp học đang dần được tháo gỡ.'},
+    money:{up:'Cẩn trọng với những thông tin tài chính chưa rõ ràng hoặc cảm giác bất an không có cơ sở cụ thể.', rev:'Một vấn đề tài chính mơ hồ trước đây đang dần được làm rõ, giúp bạn yên tâm hơn.'},
+    health:{up:'Giấc ngủ hoặc trạng thái tinh thần có thể đang bất ổn, hãy chú ý đến sức khỏe tâm lý.', rev:'Nguyên nhân của những lo lắng sức khỏe mơ hồ trước đây đang dần được xác định rõ ràng.'}}},
+  {name:'The Sun — Mặt Trời', sym:'☀️', cats:{
+    general:{up:'Niềm vui, thành công và năng lượng tích cực đang tràn đầy trong cuộc sống của bạn. Đây là một trong những lá bài may mắn nhất, báo hiệu sự rạng rỡ và thành quả xứng đáng.', rev:'Niềm vui có thể đang bị trì hoãn hoặc bạn chưa cảm nhận được trọn vẹn thành quả của mình, cần thêm thời gian.'},
+    love:{up:'Hạnh phúc, sự chân thành và niềm vui đang tràn ngập trong đời sống tình cảm của bạn.', rev:'Niềm vui trong tình yêu có thể đang bị che khuất tạm thời bởi những kỳ vọng chưa được đáp ứng.'},
+    career:{up:'Thành công và sự công nhận đang đến với bạn trong công việc, đây là giai đoạn tỏa sáng.', rev:'Thành quả công việc có thể đến chậm hơn dự kiến, nhưng đừng mất đi sự lạc quan.'},
+    study:{up:'Kết quả học tập tích cực và sự tự tin đang đồng hành cùng bạn trong giai đoạn này.', rev:'Cảm giác chưa đạt được kết quả như mong muốn có thể cần thêm thời gian và nỗ lực.'},
+    money:{up:'Tài chính đang trong giai đoạn thuận lợi, thành quả lao động đang được đền đáp xứng đáng.', rev:'Thành quả tài chính có thể đến chậm hơn dự kiến, hãy kiên nhẫn và tiếp tục cố gắng.'},
+    health:{up:'Sức khỏe tràn đầy sinh lực, tinh thần lạc quan đang lan tỏa năng lượng tích cực khắp cơ thể.', rev:'Năng lượng có thể chưa hồi phục hoàn toàn, cần thêm thời gian nghỉ ngơi để lấy lại phong độ.'}}},
+  {name:'Judgement — Phán Xét', sym:'📯', cats:{
+    general:{up:'Một sự thức tỉnh quan trọng đang diễn ra, giúp bạn đánh giá lại bản thân để bước sang một giai đoạn mới trọn vẹn hơn. Đây là lời kêu gọi sống đúng với con người thật của mình.', rev:'Bạn có thể đang tự phán xét bản thân quá khắt khe, hoặc chưa sẵn sàng đối diện với sự thay đổi cần thiết.'},
+    love:{up:'Một sự thức tỉnh về giá trị thật sự của mối quan hệ đang giúp bạn đưa ra quyết định đúng đắn.', rev:'Sự tự trách hoặc phán xét bản thân quá mức có thể đang cản trở bạn mở lòng trong tình cảm.'},
+    career:{up:'Đây là thời điểm để đánh giá lại con đường sự nghiệp và mạnh dạn theo đuổi điều thực sự phù hợp.', rev:'Sự do dự vì sợ đánh giá từ người khác có thể đang khiến bạn chần chừ thay đổi công việc.'},
+    study:{up:'Một bước ngoặt nhận thức giúp bạn nhìn rõ hướng đi học tập hoặc nghề nghiệp phù hợp với mình hơn.', rev:'Áp lực tự đánh giá bản thân quá khắt khe có thể khiến bạn mất tự tin vào khả năng học tập.'},
+    money:{up:'Đánh giá lại toàn diện tình hình tài chính sẽ giúp bạn đưa ra quyết định đúng đắn cho tương lai.', rev:'Sự tự trách về những quyết định tài chính trong quá khứ không giúp ích, hãy tập trung vào hiện tại.'},
+    health:{up:'Một sự thức tỉnh về lối sống đang thúc đẩy bạn thay đổi thói quen theo hướng lành mạnh hơn.', rev:'Cảm giác tội lỗi về thói quen sức khỏe trong quá khứ không nên khiến bạn dừng lại, hãy bắt đầu lại.'}}},
+  {name:'The World — Thế Giới', sym:'🌍', cats:{
+    general:{up:'Bạn đang hoàn thành một chặng đường quan trọng, đạt được sự viên mãn và trọn vẹn sau một quá trình dài nỗ lực. Đây là lá bài của thành công và sự hoàn thiện.', rev:'Cảm giác dang dở, chưa đạt được mục tiêu như mong muốn, có thể bạn đang thiếu một bước cuối cùng để hoàn thành.'},
+    love:{up:'Mối quan hệ của bạn đang đạt đến sự viên mãn, trọn vẹn sau một hành trình dài vun đắp.', rev:'Cảm giác thiếu trọn vẹn trong tình cảm có thể đến từ việc chưa giải quyết dứt điểm một vấn đề cũ.'},
+    career:{up:'Một mục tiêu nghề nghiệp quan trọng đang được hoàn thành, đánh dấu một cột mốc đáng tự hào.', rev:'Bạn có thể đang gần chạm tới mục tiêu nhưng còn thiếu một bước cuối cùng để hoàn tất.'},
+    study:{up:'Một hành trình học tập dài đang đi đến đích, thành quả xứng đáng đang chờ đợi bạn.', rev:'Cảm giác chưa hoàn thành chương trình học hoặc mục tiêu học tập có thể cần thêm chút nỗ lực cuối cùng.'},
+    money:{up:'Mục tiêu tài chính dài hạn đang được hiện thực hóa, thành quả tích lũy đang đến độ chín muồi.', rev:'Kế hoạch tài chính có thể đang thiếu một bước cuối để hoàn thiện, đừng bỏ cuộc quá sớm.'},
+    health:{up:'Sức khỏe đạt trạng thái cân bằng và trọn vẹn sau một hành trình chăm sóc bản thân bền bỉ.', rev:'Quá trình hồi phục sức khỏe có thể chưa hoàn toàn trọn vẹn, cần kiên trì thêm một thời gian nữa.'}}},
+];
+
+/* Hình ảnh biểu tượng và từ khóa cốt lõi của từng lá, theo đúng thứ tự TAROT_DECK ở trên */
+const TAROT_EXTRA = [
+  {imagery:'Trong lá bài, một chàng trai trẻ đứng trên bờ vực đá, dáng vẻ ung dung nhìn lên bầu trời mà không để ý đến rìa vực ngay dưới chân. Bên cạnh anh là một chú chó trắng nhỏ đang sủa như muốn cảnh báo, trên vai anh là một bọc hành lý nhỏ buộc vào cây gậy — tượng trưng cho những trải nghiệm và bài học chưa được mở ra. Mặt trời rực rỡ phía sau và bông hoa hồng trắng trên tay anh biểu trưng cho sự tinh khôi, lòng tin tuyệt đối vào hành trình phía trước dù chưa biết điều gì đang chờ đợi.', keyUp:'khởi đầu mới đầy tin tưởng', keyRev:'hành động vội vàng, thiếu chuẩn bị'},
+  {imagery:'Lá bài khắc họa một pháp sư đứng trước bàn thờ, một tay chỉ lên trời, một tay chỉ xuống đất — biểu tượng cho việc kết nối năng lượng vũ trụ với hành động cụ thể nơi trần thế. Trên bàn trước mặt anh là đủ bốn bộ công cụ tarot: gậy, cốc, kiếm và đồng tiền, tượng trưng cho việc anh sở hữu đầy đủ mọi nguồn lực cần thiết. Biểu tượng vô cực phía trên đầu thể hiện tiềm năng vô hạn khi ý chí con người được tập trung đúng hướng.', keyUp:'chủ động hành động, đủ nguồn lực', keyRev:'năng lượng phân tán, thiếu tập trung'},
+  {imagery:'Nữ Tư Tế ngồi lặng lẽ giữa hai cây cột đen trắng tượng trưng cho hai thái cực đối lập — ánh sáng và bóng tối, đã biết và chưa biết. Tấm màn phía sau bà thêu hình quả lựu, ẩn giấu những bí mật chưa được khám phá, trong khi vầng trăng lưỡi liềm dưới chân bà tượng trưng cho trực giác và tiềm thức. Cuốn sách bà cầm trên tay chỉ hé lộ một phần, nhắc nhở rằng không phải mọi câu trả lời đều có thể tìm thấy bằng lý trí.', keyUp:'lắng nghe trực giác nội tâm', keyRev:'bỏ qua tín hiệu quan trọng'},
+  {imagery:'Nữ Hoàng ngồi giữa khu vườn trù phú, xung quanh là cánh đồng lúa mì chín vàng và dòng suối nhỏ chảy qua — hình ảnh của sự sinh sôi, nuôi dưỡng và sung túc. Chiếc vương miện hình những vì sao trên đầu bà tượng trưng cho sự kết nối giữa thiên nhiên và vũ trụ, còn chiếc gối có hình trái tim và biểu tượng sao Kim thể hiện tình yêu thương dịu dàng. Dáng vẻ thư thái của bà cho thấy sự sáng tạo nở rộ khi ta cho phép bản thân được nghỉ ngơi và tận hưởng.', keyUp:'sự sung túc và nuôi dưỡng', keyRev:'mất cân bằng vì cho đi quá nhiều'},
+  {imagery:'Hoàng Đế ngồi vững chãi trên ngai đá được chạm khắc hình đầu cừu, biểu tượng của sao Bạch Dương — sự quyết đoán và ý chí tiên phong. Bộ giáp ẩn dưới lớp áo choàng đỏ cho thấy ông luôn sẵn sàng bảo vệ những gì mình xây dựng, còn quả cầu vàng trên tay tượng trưng cho quyền lực và sự kiểm soát trên lãnh thổ của mình. Khung cảnh núi non khô cằn phía sau nhấn mạnh rằng trật tự và kỷ luật mới là nền tảng giúp vùng đất hoang sơ trở nên trù phú.', keyUp:'kỷ luật và kiểm soát vững vàng', keyRev:'kiểm soát quá mức gây căng thẳng'},
+  {imagery:'Lá bài khắc họa một đôi nam nữ đứng trần trụi, hồn nhiên dưới sự chứng giám của một thiên thần trên bầu trời, gợi nhắc hình ảnh vườn địa đàng nguyên sơ. Phía sau người nam là cây cối tượng trưng cho lý trí và trách nhiệm, phía sau người nữ là con rắn quấn quanh cây tri thức, tượng trưng cho cảm xúc và bản năng. Sự hiện diện của thiên thần phía trên nhấn mạnh rằng đây không chỉ là sự hấp dẫn nhất thời mà là một lựa chọn có ý nghĩa sâu sắc, đòi hỏi sự hòa hợp giữa lý trí và trái tim.', keyUp:'một lựa chọn quan trọng về giá trị', keyRev:'mất hòa hợp, giằng co giá trị'},
+  {imagery:'Một chiến binh trẻ đứng vững trên cỗ xe được kéo bởi hai nhân sư đen trắng, tượng trưng cho hai thế lực đối lập mà anh phải điều khiển cùng lúc để tiến về phía trước. Bộ giáp khắc hình trăng lưỡi liềm cho thấy anh vẫn giữ được sự nhạy bén trực giác dù đang trong tư thế chiến đấu, còn ngôi sao trên vương miện tượng trưng cho mục tiêu rõ ràng đang dẫn đường. Việc cỗ xe không có dây cương cho thấy chiến thắng đến từ ý chí và sự tập trung nội tâm, chứ không phải từ việc kiểm soát bằng vũ lực.', keyUp:'quyết tâm tiến về phía trước', keyRev:'mất phương hướng, thiếu kiểm soát'},
+  {imagery:'Một người phụ nữ dịu dàng đặt tay lên hàm một con sư tử dữ tợn, không phải bằng vũ lực mà bằng sự bình thản và lòng kiên nhẫn. Biểu tượng vô cực trên đầu cô, giống như ở lá Pháp Sư, cho thấy đây là sức mạnh đến từ nội lực vô hạn bên trong chứ không phải sức mạnh cơ bắp bên ngoài. Vòng hoa quấn quanh eo cô tượng trưng cho sự hài hòa giữa bản năng hoang dã và lòng trắc ẩn đã được thuần hóa.', keyUp:'kiên nhẫn chế ngự bằng nội lực', keyRev:'nghi ngờ bản thân, mất tự tin'},
+  {imagery:'Một ông lão đứng đơn độc trên đỉnh núi tuyết phủ, tay cầm chiếc đèn lồng có ngôi sao sáu cánh bên trong — biểu tượng của trí tuệ dẫn đường trong bóng tối. Chiếc gậy ông chống thể hiện sự vững vàng có được sau một hành trình dài trải nghiệm, còn khung cảnh cô tịch xung quanh nhấn mạnh rằng câu trả lời ông tìm kiếm chỉ có thể đến từ sự tĩnh lặng nội tâm. Ánh sáng nhỏ từ ngọn đèn giữa màn đêm mênh mông cho thấy đôi khi chỉ cần một tia sáng nhỏ của sự thật cũng đủ soi đường.', keyUp:'lùi lại chiêm nghiệm nội tâm', keyRev:'cô lập, né tránh vấn đề'},
+  {imagery:'Một bánh xe khổng lồ xoay giữa bầu trời, xung quanh là bốn sinh vật tượng trưng cho bốn yếu tố cố định của vũ trụ đang ghi chép lại mọi biến chuyển. Con nhân sư ngồi trên đỉnh bánh xe với thanh kiếm tượng trưng cho trí tuệ cân bằng giữa những thăng trầm, trong khi con rắn trượt xuống một bên nhắc nhở về những giai đoạn đi xuống tất yếu của chu kỳ. Những ký tự huyền bí quanh bánh xe gợi ý rằng đằng sau những biến động ngẫu nhiên của số phận vẫn tồn tại một trật tự vũ trụ nhất định.', keyUp:'một bước ngoặt bất ngờ đang đến', keyRev:'cảm giác mất kiểm soát vận mệnh'},
+  {imagery:'Nữ thần Công Lý ngồi nghiêm trang giữa hai cây cột, một tay cầm thanh kiếm thẳng đứng tượng trưng cho sự phán xét rõ ràng, không thiên vị, tay kia cầm chiếc cân để đo lường công bằng giữa các bên. Tấm màn phía sau bà, giống như ở lá Nữ Tư Tế, cho thấy có những sự thật cần được khám phá trước khi đưa ra phán quyết cuối cùng. Ánh mắt nhìn thẳng của bà nhắc nhở rằng mọi hành động đều sẽ dẫn đến hệ quả tương xứng, không thể trốn tránh.', keyUp:'sự công bằng và hệ quả rõ ràng', keyRev:'bất công hoặc quyết định thiếu khách quan'},
+  {imagery:'Một người đàn ông bị treo ngược trên cây thánh giá bằng gỗ sống, nhưng gương mặt anh lại toát lên vẻ bình thản, thậm chí có phần an nhiên chứ không hề đau khổ. Vầng hào quang quanh đầu anh cho thấy trạng thái treo ngược này mang lại một sự giác ngộ đặc biệt — khi nhìn thế giới từ một góc độ hoàn toàn khác, ta mới thấy được những điều mà trước đây bị bỏ lỡ. Hai chân bắt chéo tạo hình số 4 tượng trưng cho sự hy sinh có chủ đích, không phải là một sự trừng phạt.', keyUp:'tạm dừng để nhìn nhận lại', keyRev:'trì hoãn, bám víu điều cũ'},
+  {imagery:'Bộ xương mặc áo giáp đen cưỡi ngựa trắng tiến qua một vùng đất, nơi vua chúa, giáo sĩ và thường dân đều phải đối diện như nhau — nhấn mạnh rằng sự thay đổi không chừa một ai. Lá cờ có hình bông hồng trắng năm cánh trên tay bộ xương tượng trưng cho sự tinh khiết và tái sinh ẩn sau vẻ ngoài đáng sợ của cái chết. Ở phía xa chân trời, mặt trời vẫn đang mọc lên giữa hai ngọn tháp, nhắc nhở rằng sau mỗi kết thúc luôn có một khởi đầu mới đang chờ đợi.', keyUp:'kết thúc để chuyển hóa', keyRev:'sợ hãi thay đổi, níu kéo quá khứ'},
+  {imagery:'Một thiên thần đứng với một chân trên cạn, một chân dưới nước, đang rót nước qua lại giữa hai chiếc cốc một cách điềm tĩnh — hình ảnh tượng trưng cho sự pha trộn hài hòa giữa các thái cực đối lập trong cuộc sống. Hình tam giác trong hình vuông trên ngực thiên thần thể hiện sự cân bằng giữa tinh thần và vật chất, còn con đường dẫn tới những ngọn núi xa xăm phía sau gợi ý rằng sự cân bằng chính là con đường dẫn đến giác ngộ.', keyUp:'sự cân bằng, điều độ', keyRev:'mất cân bằng, thái quá'},
+  {imagery:'Một sinh vật nửa người nửa dê ngồi trên bệ đá, phía dưới là một cặp nam nữ bị xích lỏng lẻo quanh cổ — chi tiết quan trọng là sợi xích đủ lỏng để họ có thể tự tháo ra nếu muốn, ngụ ý rằng sự trói buộc phần lớn đến từ chính tâm trí họ. Đôi sừng dê, cánh dơi và ngọn lửa trên tay sinh vật này tượng trưng cho những ham muốn bản năng và mặt tối chưa được kiểm soát. Ánh mắt cúi xuống của cặp đôi cho thấy họ chưa nhận ra rằng sự tự do vẫn luôn nằm trong tầm tay mình.', keyUp:'cảnh báo về ràng buộc, cám dỗ', keyRev:'đang dần giải thoát khỏi ràng buộc'},
+  {imagery:'Một tòa tháp cao bị sét đánh trúng, ngọn lửa bùng lên dữ dội và chiếc vương miện trên đỉnh tháp bị hất tung — hình ảnh của một cấu trúc được xây dựng trên nền móng sai lầm hoặc ảo tưởng đang sụp đổ đột ngột. Hai người trong tranh đang rơi từ trên tháp xuống, tượng trưng cho cú sốc bất ngờ khi thực tại phá vỡ những gì ta từng tin là vững chắc. Tuy nhiên, đằng sau sự hỗn loạn, đây chính là khoảnh khắc cần thiết để giải phóng những gì không còn phù hợp.', keyUp:'biến động bất ngờ phá vỡ nền cũ', keyRev:'chống lại một thay đổi cần thiết'},
+  {imagery:'Một người phụ nữ quỳ bên hồ nước dưới bầu trời đầy sao, một chân đặt trên cạn, một chân dưới nước, đang rót nước từ hai chiếc bình — một xuống hồ, một lên mặt đất, tượng trưng cho sự cân bằng giữa tiềm thức và hiện thực. Ngôi sao lớn tám cánh phía trên tượng trưng cho hy vọng và sự dẫn dắt của vũ trụ, được bao quanh bởi bảy ngôi sao nhỏ hơn. Dáng vẻ trần trụi, không phòng bị của cô cho thấy sự chữa lành chân thực chỉ đến khi ta dám sống thật với chính mình.', keyUp:'hy vọng và sự chữa lành', keyRev:'mất niềm tin tạm thời'},
+  {imagery:'Ánh trăng tỏa xuống một con đường ngoằn ngoèo giữa hai tòa tháp, nơi một con chó và một con sói đang tru lên — tượng trưng cho phần bản năng hoang dã và phần đã được thuần hóa trong tâm trí con người. Một con tôm càng bò lên từ mặt hồ tượng trưng cho những cảm xúc, ký ức tiềm ẩn từ sâu trong tiềm thức đang dần trồi lên bề mặt nhận thức. Mặt trăng với gương mặt người ở giữa bầu trời nhắc nhở rằng không phải mọi thứ nhìn thấy trong ánh sáng mờ ảo đều là sự thật tuyệt đối.', keyUp:'trực giác nhạy bén nhưng còn mơ hồ', keyRev:'sự thật dần được hé lộ'},
+  {imagery:'Một đứa trẻ cưỡi trên lưng ngựa trắng, giơ cao lá cờ đỏ dưới ánh mặt trời rực rỡ đang tỏa ra những tia nắng thẳng và uốn lượn xen kẽ — biểu tượng cho nguồn năng lượng sống động, thuần khiết và tràn đầy niềm vui. Bức tường thấp phía sau đứa trẻ tượng trưng cho việc đã vượt qua những giới hạn của quá khứ để bước vào một không gian rộng mở, tự do. Hàng hoa hướng dương phía sau luôn quay về phía mặt trời, nhắc nhở về sự lạc quan và sức sống mãnh liệt.', keyUp:'niềm vui và thành công rạng rỡ', keyRev:'thành quả đến chậm hơn dự kiến'},
+  {imagery:'Các thiên thần thổi kèn triệu hồi từ trên mây, đánh thức những người đang đứng dậy từ quan tài của mình với đôi tay giơ lên đón nhận — hình ảnh tượng trưng cho một sự thức tỉnh tâm linh sâu sắc, một lời kêu gọi bước sang giai đoạn mới của cuộc đời. Lá cờ chữ thập đỏ trên kèn của thiên thần tượng trưng cho sự chuyển hóa từ những trải nghiệm đã qua thành trí tuệ mới. Dãy núi phía xa nhắc nhở rằng mỗi người đều bình đẳng trước cơ hội được tái sinh và làm lại.', keyUp:'một sự thức tỉnh quan trọng', keyRev:'tự phán xét bản thân quá khắt khe'},
+  {imagery:'Một người phụ nữ khỏa thân nhẹ nhàng nhảy múa giữa vòng nguyệt quế, hai tay cầm hai chiếc đũa phép, tượng trưng cho sự làm chủ hoàn toàn cả hai thế giới tinh thần và vật chất. Bốn sinh vật ở bốn góc lá bài — thiên thần, đại bàng, bò và sư tử — đại diện cho bốn yếu tố cơ bản của vũ trụ, cho thấy sự hoàn thiện đã đạt đến trạng thái cân bằng toàn diện. Vòng nguyệt quế khép kín không có điểm đầu điểm cuối tượng trưng cho một chu kỳ đã viên mãn, sẵn sàng mở ra một vòng tuần hoàn mới ở tầng cao hơn.', keyUp:'sự viên mãn, hoàn thành trọn vẹn', keyRev:'cảm giác dang dở, chưa trọn vẹn'},
+];
+TAROT_DECK.forEach((c,i)=>{ c.imagery = TAROT_EXTRA[i].imagery; c.keyUp = TAROT_EXTRA[i].keyUp; c.keyRev = TAROT_EXTRA[i].keyRev; });
+
+const CATEGORY_NOUN = {
+  love:'chuyện tình cảm', career:'công việc', study:'việc học tập',
+  money:'tài chính', health:'sức khỏe', general:'vấn đề bạn đang quan tâm',
+};
+
+const CATEGORY_ADVICE = {
+  love:{
+    positive:'Trong chuyện tình cảm, hãy chủ động mở lòng chia sẻ cảm xúc thật của mình với đối phương, tận dụng năng lượng thuận lợi hiện tại để đưa mối quan hệ tiến xa hơn — có thể là một cuộc trò chuyện nghiêm túc, một lời ngỏ, hoặc đơn giản là dành nhiều thời gian chất lượng bên nhau hơn.',
+    caution:'Trong chuyện tình cảm, hãy dành thời gian nhìn lại những điều chưa ổn thay vì vội vàng đưa ra quyết định lớn. Một cuộc trò chuyện thẳng thắn, không né tránh, sẽ giúp bạn và đối phương cùng tháo gỡ khúc mắc trước khi nó trở thành rào cản lớn hơn.'},
+  career:{
+    positive:'Trong công việc, đây là thời điểm thuận lợi để bạn chủ động đề xuất ý tưởng, nhận thêm trách nhiệm hoặc theo đuổi một cơ hội mới — sự tự tin và chuẩn bị kỹ lưỡng lúc này sẽ được đền đáp xứng đáng.',
+    caution:'Trong công việc, hãy tạm dừng lại để đánh giá kỹ hơn trước khi đưa ra quyết định quan trọng. Trao đổi thẳng thắn với đồng nghiệp hoặc cấp trên về những khó khăn đang gặp phải sẽ giúp bạn tìm ra hướng giải quyết thay vì tự mình gồng gánh.'},
+  study:{
+    positive:'Trong việc học tập, hãy tận dụng nguồn cảm hứng và sự tập trung đang có để đặt ra một mục tiêu học tập cụ thể, khả thi, và bắt tay vào thực hiện ngay trong tuần này.',
+    caution:'Trong việc học tập, hãy xem lại phương pháp học hiện tại và mạnh dạn thay đổi nếu nó không còn hiệu quả. Đừng ngại tìm kiếm sự hỗ trợ từ thầy cô, bạn bè khi cảm thấy bế tắc.'},
+  money:{
+    positive:'Về tài chính, đây là lúc thích hợp để lập kế hoạch dài hạn hoặc cân nhắc một khoản đầu tư đã được nghiên cứu kỹ lưỡng, tận dụng đà thuận lợi hiện tại.',
+    caution:'Về tài chính, hãy thận trọng hơn với các quyết định chi tiêu hoặc đầu tư lớn trong giai đoạn này. Rà soát lại ngân sách và ưu tiên xây dựng một khoản dự phòng sẽ giúp bạn vững vàng hơn trước những biến động sắp tới.'},
+  health:{
+    positive:'Về sức khỏe, hãy tiếp tục duy trì những thói quen tích cực bạn đang có, đồng thời có thể thử bắt đầu thêm một hoạt động rèn luyện mới để tận dụng nguồn năng lượng dồi dào hiện tại.',
+    caution:'Về sức khỏe, đừng bỏ qua những dấu hiệu cơ thể đang cố gắng cảnh báo bạn. Dành thời gian nghỉ ngơi đầy đủ và cân nhắc kiểm tra sức khỏe nếu cảm thấy bất ổn kéo dài.'},
+  general:{
+    positive:'Nhìn chung, đây là giai đoạn thuận lợi để bạn hành động dứt khoát theo hướng mình đã lựa chọn. Hãy tin vào những dấu hiệu tích cực và tiếp tục kiên trì với con đường đang đi.',
+    caution:'Nhìn chung, hãy dành thời gian chậm lại, nhìn nhận vấn đề một cách khách quan trước khi đưa ra quyết định quan trọng. Đôi khi giải pháp tốt nhất là tạm dừng thay vì cố gắng ép mọi thứ diễn ra nhanh chóng.'},
+};
+
+function buildSynthesis(drawn, orientations, categoryId){
+  const noun = CATEGORY_NOUN[categoryId];
+  if(drawn.length === 1){
+    const key = orientations[0]==='up' ? drawn[0].keyUp : drawn[0].keyRev;
+    return `Với câu hỏi về ${noun}, lá bài duy nhất bạn rút được đã tập trung làm rõ một thông điệp cốt lõi: <b>${key}</b>. Đây chính là điều đáng chú tâm nhất vào lúc này, đóng vai trò như kim chỉ nam cho toàn bộ tình huống bạn đang đối mặt.`;
+  }
+  const k1 = orientations[0]==='up' ? drawn[0].keyUp : drawn[0].keyRev;
+  const k2 = orientations[1]==='up' ? drawn[1].keyUp : drawn[1].keyRev;
+  const k3 = orientations[2]==='up' ? drawn[2].keyUp : drawn[2].keyRev;
+  const templates = [
+    `Nhìn vào tổng thể ba lá bài, có thể thấy hành trình ${noun} của bạn đang đi theo một mạch chuyển biến rõ rệt. Trong quá khứ, năng lượng của <b>${k1}</b> đã đặt nền móng cho tình huống hiện tại; ở hiện tại, bạn đang trải qua giai đoạn <b>${k2}</b>; và điều này đang dẫn dắt bạn tiến gần hơn tới <b>${k3}</b> trong tương lai. Ba lá bài cùng kể một câu chuyện: những gì đã xảy ra không phải ngẫu nhiên, mà là một chuỗi nhân quả đang dần dẫn bạn đến kết quả sắp tới.`,
+    `Sự liên kết giữa ba lá bài cho thấy ${noun} của bạn không tồn tại độc lập theo từng giai đoạn, mà là một dòng chảy liên tục. <b>${k1}</b> của quá khứ đã gieo mầm cho <b>${k2}</b> mà bạn đang cảm nhận rõ ràng ở hiện tại, và nếu tiếp tục theo chiều hướng này, <b>${k3}</b> chính là điều đang chờ đợi bạn phía trước. Hiểu được mối liên kết này giúp bạn chủ động hơn thay vì chỉ phản ứng bị động với hoàn cảnh.`,
+  ];
+  return templates[Math.floor(Math.random()*templates.length)];
+}
+
+function buildAdvice(orientations, categoryId){
+  const upCount = orientations.filter(o=>o==='up').length;
+  const tone = upCount >= orientations.length/2 ? 'positive' : 'caution';
+  return CATEGORY_ADVICE[categoryId][tone];
+}
+
+let selectedTarotCategory = null;
+
+const catGrid = document.getElementById('tarotCategoryGrid');
+TAROT_CATEGORIES.forEach(c=>{
+  const btn = document.createElement('div');
+  btn.className='category-btn';
+  btn.dataset.id=c.id;
+  btn.innerHTML = `<span class="cicon">${c.icon}</span><span class="clabel">${c.label}</span>`;
+  btn.addEventListener('click', ()=>chooseCategory(c.id));
+  catGrid.appendChild(btn);
+});
+
+function chooseCategory(id){
+  selectedTarotCategory = id;
+  document.querySelectorAll('.category-btn').forEach(b=>b.classList.toggle('selected', b.dataset.id===id));
+  const c = TAROT_CATEGORIES.find(x=>x.id===id);
+  document.getElementById('chosenCategoryLabel').textContent = `${c.icon} ${c.label}`;
+  document.getElementById('tarotDrawSection').style.display = 'block';
+  document.getElementById('spreadCards').innerHTML = '';
+  document.getElementById('tarotMeanings').innerHTML = '';
+  document.getElementById('tarotSynthesis').innerHTML = '';
+  document.getElementById('tarotSynthesis').classList.remove('show');
+}
+
+function resetCategory(){
+  selectedTarotCategory = null;
+  document.querySelectorAll('.category-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('tarotDrawSection').style.display = 'none';
+}
+
+function drawTarot(n){
+  if(!selectedTarotCategory){
+    alert('Vui lòng chọn một lĩnh vực trước khi rút bài.');
+    return;
+  }
+  const catInfo = TAROT_CATEGORIES.find(c=>c.id===selectedTarotCategory);
+  const shuffled = [...TAROT_DECK].sort(()=>Math.random()-0.5).slice(0,n);
+  const orientations = shuffled.map(()=>Math.random()<0.5?'up':'rev');
+  const labels = n===3 ? ['Quá khứ','Hiện tại','Tương lai'] : ['Thông điệp'];
+
+  const spreadEl = document.getElementById('spreadCards');
+  const meaningEl = document.getElementById('tarotMeanings');
+  const synthEl = document.getElementById('tarotSynthesis');
+  spreadEl.innerHTML = '';
+  meaningEl.innerHTML = '';
+  synthEl.innerHTML = '';
+  synthEl.classList.remove('show');
+
+  shuffled.forEach((card, i)=>{
+    const ori = orientations[i];
+    const wrap = document.createElement('div');
+    const cardEl = document.createElement('div');
+    cardEl.className='tcard';
+    cardEl.innerHTML = `
+      <div class="tcard-inner">
+        <div class="tcard-face tcard-back">✨</div>
+        <div class="tcard-face tcard-front" style="${ori==='rev'?'transform:rotateY(180deg) rotate(180deg);':''}">
+          <div class="tsym">${card.sym}</div>
+          <div class="tname">${card.name}</div>
+          <div class="tori">${ori==='up'?'Xuôi (Upright)':'Ngược (Reversed)'}</div>
+        </div>
+      </div>`;
+    wrap.appendChild(cardEl);
+    const lbl = document.createElement('div');
+    lbl.className='tspread-label';
+    lbl.textContent = labels[i];
+    wrap.appendChild(lbl);
+    spreadEl.appendChild(wrap);
+
+    setTimeout(()=>cardEl.classList.add('flipped'), 300 + i*350);
+
+    const essence = card.cats.general[ori];
+    let extraHtml = '';
+    if(selectedTarotCategory !== 'general'){
+      const catText = card.cats[selectedTarotCategory][ori];
+      extraHtml = `<div class="tmeaning-category"><b>${catInfo.icon} Trong lĩnh vực ${catInfo.label}:</b> ${catText}</div>`;
+    }
+
+    const mItem = document.createElement('div');
+    mItem.className='tmeaning-item';
+    mItem.innerHTML = `<b>${labels[i]} — ${card.name} (${ori==='up'?'Xuôi':'Ngược'})</b>
+      <div class="tmeaning-imagery"><b>🖼️ Hình ảnh trong lá bài:</b> ${card.imagery}</div>
+      <div class="tmeaning-essence">${essence}</div>${extraHtml}`;
+    meaningEl.appendChild(mItem);
+  });
+
+  const synthesis = buildSynthesis(shuffled, orientations, selectedTarotCategory);
+  const advice = buildAdvice(orientations, selectedTarotCategory);
+  const revealDelay = 300 + n*350 + 400;
+  setTimeout(()=>{
+    synthEl.innerHTML = `
+      <div class="synthesis-block">
+        <h4>🔗 Sự liên kết giữa các lá bài</h4>
+        <p>${synthesis}</p>
+      </div>
+      <div class="synthesis-block">
+        <h4>💡 Giải pháp & lời khuyên</h4>
+        <p>${advice}</p>
+      </div>`;
+    synthEl.classList.add('show');
+  }, revealDelay);
+}
+
+/* ---------- Natal chart ---------- */
+const ZODIAC_RING = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+const PLANETS = [
+  {name:'Mặt Trời (Sun)', sym:'☉'},
+  {name:'Mặt Trăng (Moon)', sym:'☽'},
+  {name:'Sao Thủy (Mercury)', sym:'☿'},
+  {name:'Sao Kim (Venus)', sym:'♀'},
+  {name:'Sao Hỏa (Mars)', sym:'♂'},
+  {name:'Sao Mộc (Jupiter)', sym:'♃'},
+  {name:'Sao Thổ (Saturn)', sym:'♄'},
+];
+
+function sunSignForDate(d){
+  const m = d.getMonth()+1, day = d.getDate();
+  const found = ZODIAC.find(z=>{
+    const [sm,sd]=z.start, [em,ed]=z.end;
+    if(sm<=em){ return (m>sm||(m===sm&&day>=sd)) && (m<em||(m===em&&day<=ed)); }
+    else { return (m===sm&&day>=sd)||(m===em&&day<=ed)||(m>sm)||(m<em); }
+  });
+  return found;
+}
+
+function generateNatalChart(){
+  const name = document.getElementById('natalName').value || 'Bạn';
+  const dateVal = document.getElementById('natalDate').value;
+  const timeVal = document.getElementById('natalTime').value;
+  const place = document.getElementById('natalPlace').value || 'không xác định';
+  if(!dateVal){ alert('Vui lòng nhập ngày sinh.'); return; }
+
+  const d = new Date(dateVal+'T00:00:00');
+  const sun = sunSignForDate(d);
+  const seedStr = dateVal+'|'+timeVal+'|'+place;
+  const rng = hashSeed(seedStr);
+
+  const size = 380, cx = size/2, cy = size/2, rOuter = 170, rZodiac = 150, rPlanet = 105;
+
+  let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="rgba(232,200,118,0.35)" stroke-width="1.5"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rPlanet+18}" fill="none" stroke="rgba(138,107,214,0.25)" stroke-width="1"/>`;
+
+  for(let i=0;i<12;i++){
+    const angle = (i*30 - 90) * Math.PI/180;
+    const x1 = cx + rOuter*Math.cos(angle), y1 = cy + rOuter*Math.sin(angle);
+    const x2 = cx + (rOuter-14)*Math.cos(angle), y2 = cy + (rOuter-14)*Math.sin(angle);
+    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(232,200,118,0.25)" stroke-width="1"/>`;
+    const lx = cx + rZodiac*Math.cos(angle + 15*Math.PI/180);
+    const ly = cy + rZodiac*Math.sin(angle + 15*Math.PI/180);
+    svg += `<text x="${lx}" y="${ly}" fill="#e8c876" font-size="15" text-anchor="middle" dominant-baseline="middle">${ZODIAC_RING[i]}</text>`;
+  }
+
+  const sunIndex = ZODIAC.findIndex(z=>z.id===sun.id);
+  const planetInfo = [];
+  PLANETS.forEach((p,i)=>{
+    let angleDeg;
+    if(i===0){ angleDeg = sunIndex*30 + rng()*25; }
+    else { angleDeg = rng()*360; }
+    const houseIndex = Math.floor(((angleDeg%360)+360)%360 / 30);
+    const angle = (angleDeg - 90) * Math.PI/180;
+    const radius = rPlanet - i*9;
+    const x = cx + radius*Math.cos(angle), y = cy + radius*Math.sin(angle);
+    svg += `<circle cx="${x}" cy="${y}" r="9" fill="rgba(138,107,214,0.25)" stroke="#b7a2ec" stroke-width="1"/>`;
+    svg += `<text x="${x}" y="${y}" fill="#efe9ff" font-size="11" text-anchor="middle" dominant-baseline="middle">${p.sym}</text>`;
+    planetInfo.push({name:p.name, sym:p.sym, sign: ZODIAC[houseIndex].name, symZ: ZODIAC[houseIndex].sym});
+  });
+
+  svg += `<circle cx="${cx}" cy="${cy}" r="3" fill="#e8c876"/>`;
+  svg += `</svg>`;
+
+  document.getElementById('natalSvgHolder').innerHTML = svg;
+  document.getElementById('natalHeading').textContent = `${name} — Cung Mặt Trời: ${sun.sym} ${sun.name}`;
+
+  const listEl = document.getElementById('planetList');
+  listEl.innerHTML = planetInfo.map(p=>`
+    <div class="planet-row"><span>${p.sym} ${p.name}</span><span>${p.symZ} ${p.sign}</span></div>
+  `).join('') + `<p style="color:var(--text-muted); font-size:.8rem; margin-top:14px;">Sinh tại ${place}${timeVal? ', lúc '+timeVal:''}. Bản đồ mang tính minh họa mô phỏng, không thay thế tính toán chiêm tinh chuyên sâu.</p>`;
+
+  document.getElementById('natalOutput').style.display = 'flex';
+}
+
+/* ---------- Numerology ---------- */
+const NUM_SECTIONS = [
+  {key:'overview', label:'Tổng quan tính cách', icon:'🌟'},
+  {key:'strengths', label:'Điểm mạnh', icon:'✔'},
+  {key:'weaknesses', label:'Điểm yếu', icon:'✘'},
+  {key:'positive', label:'Khi tích cực', icon:'☀️'},
+  {key:'negative', label:'Khi tiêu cực', icon:'🌑'},
+  {key:'love', label:'Trong tình yêu', icon:'💕'},
+  {key:'friendship', label:'Trong tình bạn', icon:'🤝'},
+  {key:'family', label:'Trong gia đình', icon:'🏠'},
+  {key:'career', label:'Trong công việc', icon:'💼'},
+  {key:'careerFit', label:'Nghề nghiệp phù hợp', icon:'🎯'},
+  {key:'celebrities', label:'Người nổi tiếng cùng số chủ đạo', icon:'🎬'},
+  {key:'advice', label:'Lời khuyên phát triển bản thân', icon:'🧭'},
+];
+
+const NUM_MEANING = {
+  1:{title:'Số 1 — Người Tiên Phong',
+    overview:'Số 1 đại diện cho khởi đầu, sự độc lập và ý chí tiên phong. Người mang con số chủ đạo này thường có tố chất lãnh đạo bẩm sinh, thích tự mình vạch ra con đường riêng thay vì đi theo lối mòn của người khác. Họ tràn đầy tham vọng, quyết đoán trong hành động và không ngại đứng ra chịu trách nhiệm. Đây là những người sinh ra để khởi xướng, không phải để đi theo.',
+    strengths:'Điểm mạnh lớn nhất của số 1 là ý chí sắt đá và khả năng tự đứng dậy sau thất bại mà không cần ai nâng đỡ. Họ có tư duy độc lập, dám đưa ra quyết định nhanh chóng trong những tình huống mà người khác còn do dự, và luôn tìm được cách biến ý tưởng thành hành động cụ thể. Sự tự tin bẩm sinh giúp họ truyền cảm hứng và tạo động lực cho những người xung quanh.',
+    weaknesses:'Bên cạnh sự mạnh mẽ, số 1 cũng dễ rơi vào cái bẫy của sự độc đoán, luôn muốn mọi việc phải diễn ra theo đúng ý mình. Họ có xu hướng thiếu kiên nhẫn khi phải chờ đợi hoặc làm việc theo nhịp độ của người khác, và đôi khi vô tình khiến người xung quanh cảm thấy bị lấn át hoặc không được lắng nghe. Tính ích kỷ, chỉ tập trung vào mục tiêu cá nhân cũng là điều số 1 cần học cách tiết chế.',
+    positive:'Khi thể hiện năng lượng tích cực, số 1 là người tiên phong đầy cảm hứng — dẫn dắt bằng hành động thực tế chứ không chỉ bằng lời nói, sẵn sàng chịu trách nhiệm và không đổ lỗi cho hoàn cảnh. Họ biết cách khích lệ người khác cùng tiến bước, đồng thời vẫn giữ được sự khiêm tốn cần thiết để lắng nghe góp ý.',
+    negative:'Ở mặt tiêu cực, số 1 có thể trở nên bảo thủ, luôn cho rằng mình đúng và khó chấp nhận phản biện. Sự nóng vội khiến họ dễ đưa ra quyết định thiếu cân nhắc, còn tính cạnh tranh quá cao có thể biến thành thái độ chèn ép hoặc coi thường người khác.',
+    love:'Trong tình yêu, số 1 yêu mãnh liệt và chủ động theo đuổi người mình thích, không thích vòng vo hay chờ đợi đối phương ngỏ lời trước. Họ cần một người bạn đời đủ bản lĩnh để làm điểm tựa cân bằng, không quá phụ thuộc nhưng cũng không cạnh tranh quyền kiểm soát. Đôi khi sự độc lập của họ khiến đối phương cảm thấy thiếu được quan tâm, nên số 1 cần học cách bày tỏ sự dịu dàng nhiều hơn.',
+    friendship:'Với bạn bè, số 1 là người bạn đáng tin cậy, luôn đứng ra bảo vệ và dẫn dắt nhóm khi cần thiết. Họ trung thành nhưng thẳng thắn đến mức đôi khi làm mất lòng, và thường đóng vai trò người khởi xướng các kế hoạch, hoạt động chung. Tình bạn với số 1 bền chặt nhất khi cả hai bên tôn trọng sự độc lập của nhau.',
+    family:'Trong gia đình, số 1 thường là trụ cột, người đứng ra gánh vác trách nhiệm và đưa ra quyết định quan trọng. Họ yêu thương người thân theo cách bảo vệ và chu cấp nhiều hơn là thể hiện bằng lời nói ngọt ngào. Đôi khi phong cách sống độc lập của họ khiến các thành viên khác cảm thấy khó gần, nên số 1 cần chủ động mở lòng chia sẻ cảm xúc nhiều hơn với gia đình.',
+    career:'Trong công việc, số 1 luôn muốn là người dẫn đầu, chủ động đề xuất ý tưởng và không ngại nhận những nhiệm vụ khó khăn nhất. Họ làm việc hiệu quả nhất khi được trao quyền tự quyết, và thường tạo ra bước đột phá ở những vị trí đòi hỏi sự tiên phong. Tuy nhiên, họ cần học cách phối hợp nhóm tốt hơn thay vì luôn muốn tự mình xử lý mọi việc.',
+    careerFit:'Số 1 phù hợp nhất với những vai trò cho phép họ tự ra quyết định và dẫn dắt người khác, như khởi nghiệp kinh doanh, quản lý cấp cao, chính trị gia hoặc nhà phát minh. Họ cũng làm tốt vai trò huấn luyện viên, cố vấn chiến lược — những công việc đề cao tính tiên phong và bản lĩnh cá nhân. Môi trường làm việc rập khuôn, phải tuân theo mệnh lệnh cứng nhắc từ người khác thường khiến năng lượng của số 1 bị kìm hãm.',
+    celebrities:'Trong giới thần số học, những nhân vật nổi tiếng thường được nhắc đến với con số chủ đạo 1 gồm ca sĩ Lady Gaga và nhà sáng lập Apple Steve Jobs — những người được biết đến với tinh thần tiên phong, dám đi con đường riêng và tạo ra dấu ấn khác biệt trong lĩnh vực của mình.',
+    advice:'Để phát triển bản thân, số 1 nên học cách lắng nghe nhiều hơn trước khi hành động, và nhận ra rằng việc dựa vào người khác không đồng nghĩa với yếu đuối. Rèn luyện sự kiên nhẫn, kiềm chế cái tôi và biết chia sẻ thành công với những người đã đồng hành sẽ giúp số 1 trở thành người lãnh đạo được yêu mến chứ không chỉ được nể sợ.'},
+  2:{title:'Số 2 — Người Hòa Giải',
+    overview:'Số 2 mang năng lượng của sự cân bằng, hợp tác và thấu cảm. Người mang con số này nhạy cảm với cảm xúc của người khác, giỏi lắng nghe và luôn tìm cách kết nối, hàn gắn các mối quan hệ. Họ không thích đứng ở vị trí trung tâm mà thường là "chất keo" gắn kết một tập thể lại với nhau.',
+    strengths:'Điểm mạnh của số 2 nằm ở khả năng lắng nghe và thấu cảm hiếm có, họ dễ dàng nhận ra cảm xúc ẩn sau lời nói của người khác. Sự kiên nhẫn, tinh tế trong cách cư xử giúp họ trở thành cầu nối hòa giải mọi mâu thuẫn, và tinh thần hợp tác cao khiến họ luôn được tin tưởng khi làm việc nhóm.',
+    weaknesses:'Điểm yếu lớn nhất của số 2 là quá phụ thuộc vào cảm xúc và đánh giá của người khác, khiến họ dễ đánh mất chính kiến của mình. Việc né tránh xung đột bằng mọi giá đôi khi khiến họ chịu thiệt thòi, và sự nhạy cảm quá mức có thể biến thành tự ti hoặc lo âu không cần thiết.',
+    positive:'Khi ở trạng thái tích cực, số 2 là người hòa giải tài tình, biết cách xoa dịu căng thẳng và kết nối những người khác biệt lại với nhau một cách tự nhiên. Họ tận tụy, chu đáo và luôn đặt sự hài hòa chung lên trên cái tôi cá nhân.',
+    negative:'Ở mặt tiêu cực, số 2 dễ trở nên yếu đuối, không dám bày tỏ chính kiến vì sợ làm mất lòng người khác. Họ có thể rơi vào trạng thái phụ thuộc cảm xúc, luôn cần sự công nhận từ bên ngoài để cảm thấy an toàn.',
+    love:'Trong tình yêu, số 2 là người bạn đời tận tụy, luôn đặt nhu cầu của đối phương lên hàng đầu và sẵn sàng nhượng bộ để giữ gìn hòa khí. Họ cần một người biết trân trọng sự hy sinh thầm lặng của mình, vì số 2 hiếm khi chủ động đòi hỏi cho bản thân. Bài học lớn nhất của họ trong tình yêu là học cách yêu bản thân trước khi yêu người khác.',
+    friendship:'Với bạn bè, số 2 là người bạn dịu dàng, luôn sẵn sàng lắng nghe và hỗ trợ mà không phán xét. Họ không thích đứng ở vị trí trung tâm mà thường âm thầm gắn kết cả nhóm lại với nhau. Tình bạn với số 2 an toàn và bền vững, nhưng đôi khi họ cần được khuyến khích để chia sẻ nhiều hơn về khó khăn của chính mình.',
+    family:'Trong gia đình, số 2 đóng vai trò người giữ hòa khí, luôn cố gắng dung hòa mâu thuẫn giữa các thành viên. Họ chăm sóc người thân một cách tỉ mỉ, âm thầm và ít khi than vãn dù phải hy sinh nhiều. Gia đình nên trân trọng và chủ động hỏi han cảm xúc của số 2 nhiều hơn, vì họ hiếm khi tự lên tiếng.',
+    career:'Trong công việc, số 2 tỏa sáng khi làm việc nhóm, đóng vai trò kết nối các thành viên và giải quyết mâu thuẫn nội bộ một cách khéo léo. Họ không thích ganh đua vị trí dẫn đầu mà ưu tiên sự ổn định, hợp tác lâu dài. Điểm cần cải thiện là mạnh dạn đề xuất ý kiến cá nhân thay vì luôn nhường phần quyết định cho người khác.',
+    careerFit:'Số 2 phù hợp với các vai trò hỗ trợ, kết nối con người như nhân sự, tư vấn tâm lý, ngoại giao, chăm sóc khách hàng hoặc trợ lý điều hành. Họ cũng làm tốt công việc trung gian hòa giải, cố vấn quan hệ đối tác — nơi sự khéo léo và tinh tế được đánh giá cao hơn tốc độ hay sự quyết liệt.',
+    celebrities:'Theo nhiều tài liệu thần số học phổ biến, diễn viên Jennifer Aniston và cựu Tổng giám mục Desmond Tutu thường được xem là mang năng lượng số 2 — những người được biết đến với sự ấm áp, khả năng kết nối và tinh thần hòa giải trong cách sống.',
+    advice:'Số 2 nên tập luyện việc bày tỏ ý kiến cá nhân một cách rõ ràng hơn, thay vì luôn nhường nhịn để tránh xung đột. Học cách đặt ra ranh giới lành mạnh và tin rằng nhu cầu của bản thân cũng quan trọng không kém nhu cầu của người khác sẽ giúp số 2 sống trọn vẹn và tự tin hơn.'},
+  3:{title:'Số 3 — Người Sáng Tạo',
+    overview:'Số 3 tràn đầy năng lượng sáng tạo, biểu đạt và niềm vui sống. Người mang con số này có khiếu ăn nói, óc tưởng tượng phong phú và khả năng truyền năng lượng tích cực cho những người xung quanh. Họ thường tỏa sáng trong nghệ thuật, giao tiếp và bất cứ nơi nào cần sự biểu đạt bản thân.',
+    strengths:'Điểm mạnh nổi bật của số 3 là trí tưởng tượng phong phú và khả năng biểu đạt cảm xúc một cách sinh động, cuốn hút. Họ có năng khiếu giao tiếp tự nhiên, dễ dàng truyền cảm hứng và mang lại niềm vui cho bất kỳ ai xung quanh. Sự lạc quan và tinh thần cởi mở giúp số 3 thích nghi nhanh với mọi hoàn cảnh.',
+    weaknesses:'Điểm yếu của số 3 là thiếu tính kiên định, dễ bắt đầu nhiều thứ nhưng khó hoàn thành trọn vẹn vì mất hứng thú giữa chừng. Họ có xu hướng nói nhiều hơn làm, đôi khi thiếu chiều sâu suy nghĩ trước khi hành động, dẫn đến những quyết định bốc đồng.',
+    positive:'Khi phát huy năng lượng tích cực, số 3 là nguồn cảm hứng sống động cho tập thể, biết cách biến những điều bình thường trở nên thú vị và lan tỏa sự lạc quan một cách chân thành. Óc sáng tạo của họ có thể tạo ra giá trị nghệ thuật hoặc giải pháp độc đáo mà người khác khó nghĩ ra.',
+    negative:'Ở mặt tiêu cực, số 3 dễ trở nên nông nổi, nói trước nghĩ sau khiến người khác tổn thương mà không hay biết. Cảm xúc thất thường có thể khiến họ thiếu trách nhiệm với những cam kết đã đưa ra trước đó.',
+    love:'Trong tình yêu, số 3 mang đến sự vui vẻ, lãng mạn và luôn biết cách khiến đối phương cười. Họ thể hiện tình cảm cởi mở, thích bày tỏ yêu thương qua lời nói và những bất ngờ nhỏ. Tuy nhiên, số 3 cần học cách nghiêm túc hơn trong cam kết lâu dài, tránh để sự ham vui khiến mối quan hệ thiếu chiều sâu.',
+    friendship:'Với bạn bè, số 3 luôn là linh hồn của mọi cuộc vui, dễ dàng kết bạn ở bất cứ đâu nhờ sự hài hước và thân thiện tự nhiên. Họ trung thành theo cách riêng nhưng đôi khi thiếu sự sâu sắc trong những lúc bạn bè cần lắng nghe nghiêm túc. Tình bạn với số 3 luôn tràn đầy tiếng cười và năng lượng tích cực.',
+    family:'Trong gia đình, số 3 mang lại không khí vui vẻ, ấm áp và thường là người kết nối các thế hệ bằng sự hài hước, dí dỏm. Họ thể hiện tình yêu thương qua những khoảnh khắc chia sẻ hơn là trách nhiệm nghiêm túc, đôi khi khiến người thân mong muốn họ đáng tin cậy hơn trong những việc quan trọng.',
+    career:'Trong công việc, số 3 phát huy tốt nhất ở môi trường cho phép họ thể hiện sự sáng tạo và giao tiếp, thường là nguồn cảm hứng cho cả tập thể. Họ có thể gặp khó khăn với những công việc đòi hỏi sự tỉ mỉ, lặp lại hoặc kỷ luật nghiêm ngặt trong thời gian dài. Một người đồng hành thực tế sẽ giúp ý tưởng của số 3 được hiện thực hóa hiệu quả hơn.',
+    careerFit:'Số 3 phù hợp với các ngành nghệ thuật và truyền thông như thiết kế, viết lách, biên kịch, MC, diễn giả, marketing hoặc giải trí. Họ cũng có thể tỏa sáng trong vai trò giáo viên năng khiếu hoặc người dẫn dắt các hoạt động cộng đồng, nơi sự biểu đạt và sáng tạo được tôn vinh.',
+    celebrities:'Nhiều trang thần số học thường nhắc đến ca sĩ Adele và danh họa Leonardo da Vinci như những đại diện tiêu biểu cho số 3 — những nhân vật nổi bật với tài năng sáng tạo, khả năng biểu đạt cảm xúc mạnh mẽ qua nghệ thuật.',
+    advice:'Số 3 nên rèn luyện tính kỷ luật và học cách đi đến cùng với những gì mình đã bắt đầu, thay vì để cảm hứng quyết định mọi thứ. Dành thời gian suy nghĩ trước khi nói hoặc hành động sẽ giúp họ tránh được những rắc rối không đáng có và phát huy trọn vẹn tài năng của mình.'},
+  4:{title:'Số 4 — Người Xây Dựng',
+    overview:'Số 4 là nền móng của thần số học — đại diện cho sự ổn định, kỷ luật và tinh thần trách nhiệm. Người mang con số này làm việc có hệ thống, kiên trì theo đuổi mục tiêu dài hạn và luôn đáng tin cậy trong mắt người khác. Họ xây nên những điều bền vững bằng sự cần cù thực tế, không phải bằng may mắn.',
+    strengths:'Điểm mạnh của số 4 là tính kỷ luật thép và sự bền bỉ hiếm ai sánh được — một khi đã đặt mục tiêu, họ sẽ kiên trì theo đuổi đến cùng bất kể khó khăn. Họ đáng tin cậy tuyệt đối, luôn giữ đúng lời hứa và có tư duy logic, thực tế giúp giải quyết vấn đề một cách có hệ thống.',
+    weaknesses:'Điểm yếu của số 4 là sự cứng nhắc, khó chấp nhận thay đổi hoặc những phương pháp mới mẻ khác với những gì họ đã quen thuộc. Họ có xu hướng làm việc quá sức đến kiệt sức và dễ trở nên bi quan khi mọi thứ không diễn ra theo đúng kế hoạch đã vạch sẵn.',
+    positive:'Khi ở trạng thái tích cực, số 4 là nền tảng vững chắc mà mọi người có thể dựa vào, xây dựng nên những thành quả bền vững bằng sự cần cù và trách nhiệm thực sự. Họ mang lại cảm giác an toàn, ổn định cho bất kỳ tập thể nào họ tham gia.',
+    negative:'Ở mặt tiêu cực, số 4 có thể trở nên bảo thủ đến mức khó hợp tác, luôn khăng khăng làm theo cách của riêng mình. Sự cầu toàn quá mức dễ khiến họ trở nên khó tính, xét nét cả với bản thân lẫn người xung quanh.',
+    love:'Trong tình yêu, số 4 là người bạn đời đáng tin cậy, trung thành và luôn coi trọng sự ổn định lâu dài hơn những cảm xúc thoáng qua. Họ thể hiện tình yêu qua hành động cụ thể, chăm lo thiết thực hơn là những lời ngọt ngào. Đôi khi số 4 cần học cách thể hiện cảm xúc cởi mở hơn để đối phương cảm nhận được tình cảm sâu sắc bên trong.',
+    friendship:'Với bạn bè, số 4 là người bạn kiên định, luôn có mặt khi cần và không bao giờ bỏ rơi ai giữa chừng. Họ không giỏi thể hiện tình cảm bằng lời nhưng luôn sẵn sàng giúp đỡ bằng hành động thiết thực. Tình bạn với số 4 hiếm khi ồn ào nhưng luôn bền vững theo thời gian.',
+    family:'Trong gia đình, số 4 thường là người gánh vác trách nhiệm tài chính và tổ chức, luôn đặt sự ổn định của gia đình lên hàng đầu. Họ chăm lo cho người thân một cách chu đáo, có kế hoạch, dù đôi khi hơi nghiêm khắc trong cách nuôi dạy hoặc quản lý các thành viên khác.',
+    career:'Trong công việc, số 4 là người xây dựng quy trình, luôn đảm bảo mọi thứ vận hành trơn tru và đúng tiến độ. Họ không ngại những công việc đòi hỏi sự tỉ mỉ, lặp lại trong thời gian dài, và thường là người được tin tưởng giao phó những nhiệm vụ quan trọng cần độ chính xác cao.',
+    careerFit:'Số 4 phù hợp với các công việc đòi hỏi quy trình và độ chính xác như kế toán, kiểm toán, kỹ sư, quản lý vận hành, xây dựng hoặc phân tích tài chính. Họ phát huy tốt nhất ở những vị trí cần sự ổn định lâu dài, nơi công sức bỏ ra được đo lường và ghi nhận rõ ràng theo thời gian.',
+    celebrities:'Tỷ phú công nghệ Bill Gates và người dẫn chương trình Oprah Winfrey thường được các trang thần số học nhắc đến như đại diện tiêu biểu cho số 4 — những người xây dựng sự nghiệp đồ sộ bằng kỷ luật, chiến lược dài hạn và sự kiên trì bền bỉ.',
+    advice:'Số 4 nên học cách linh hoạt hơn trước những thay đổi bất ngờ và cho phép bản thân nghỉ ngơi mà không cảm thấy tội lỗi. Thỉnh thoảng bước ra khỏi vùng an toàn, thử những phương pháp mới sẽ giúp số 4 phát triển toàn diện hơn thay vì chỉ dựa vào những gì đã quen thuộc.'},
+  5:{title:'Số 5 — Người Tự Do',
+    overview:'Số 5 mang năng lượng của sự thay đổi, tự do và trải nghiệm. Người mang con số này ham khám phá, thích nghi cực nhanh với hoàn cảnh mới và luôn tìm kiếm sự mới mẻ trong cuộc sống. Họ ghét sự nhàm chán và khuôn khổ, luôn cần không gian để tự do thể hiện bản thân.',
+    strengths:'Điểm mạnh của số 5 là khả năng thích nghi cực nhanh với mọi hoàn cảnh và tinh thần ham học hỏi không giới hạn ở một lĩnh vực cụ thể. Họ táo bạo, dám thử những điều mới mẻ mà người khác e ngại, và luôn mang đến nguồn năng lượng tươi mới cho bất kỳ môi trường nào.',
+    weaknesses:'Điểm yếu của số 5 là thiếu sự kiên định, dễ chán và bỏ cuộc giữa chừng khi mọi thứ trở nên quen thuộc, lặp lại. Tính bốc đồng khiến họ đôi khi hành động mà không lường trước hậu quả, và khó gắn bó lâu dài với một cam kết cụ thể.',
+    positive:'Khi thể hiện năng lượng tích cực, số 5 là người truyền cảm hứng tự do, khuyến khích người khác dám bước ra khỏi vùng an toàn và tận hưởng cuộc sống trọn vẹn hơn. Sự linh hoạt của họ giúp biến những tình huống khó khăn thành cơ hội mới mẻ.',
+    negative:'Ở mặt tiêu cực, số 5 có thể trở nên vô trách nhiệm, né tránh cam kết vì sợ bị ràng buộc. Họ dễ sa vào lối sống buông thả, thiếu định hướng rõ ràng khi không có ai hoặc điều gì giữ chân họ lại.',
+    love:'Trong tình yêu, số 5 cần một mối quan hệ đủ không gian tự do để họ không cảm thấy ngột ngạt, nhưng vẫn đủ gắn kết để họ không trôi dạt đi mất. Họ mang đến sự mới mẻ, thú vị cho mối quan hệ nhưng cần học cách cam kết nghiêm túc hơn khi đã tìm được người phù hợp. Sự trung thực và cởi mở là chìa khóa giúp số 5 giữ được tình yêu bền lâu.',
+    friendship:'Với bạn bè, số 5 là người bạn thú vị, luôn mang đến những trải nghiệm mới và không bao giờ để cuộc sống trở nên nhàm chán. Họ có nhiều mối quan hệ bạn bè ở nhiều lĩnh vực khác nhau nhưng đôi khi khó duy trì sự gắn bó sâu sắc lâu dài với một nhóm nhỏ cố định.',
+    family:'Trong gia đình, số 5 có thể khiến người thân lo lắng vì lối sống tự do, ít theo khuôn khổ truyền thống. Họ yêu thương gia đình theo cách riêng, thường mang đến những trải nghiệm mới mẻ, chuyến đi hay câu chuyện thú vị, dù đôi khi thiếu sự hiện diện ổn định mà gia đình mong đợi.',
+    career:'Trong công việc, số 5 phát huy tốt nhất khi được giao nhiều nhiệm vụ đa dạng, có tính di chuyển hoặc thay đổi liên tục. Họ nhanh chóng thích nghi với vai trò mới nhưng dễ mất động lực nếu công việc trở nên lặp đi lặp lại trong thời gian dài.',
+    careerFit:'Số 5 phù hợp với các công việc linh hoạt như du lịch, hàng không, báo chí, truyền thông, kinh doanh tự do, sales hoặc phát triển sản phẩm mới. Họ nên tránh môi trường bàn giấy cố định, ít thay đổi vì sẽ nhanh chóng cảm thấy bí bách và mất hứng thú.',
+    celebrities:'Diễn viên Angelina Jolie và nhà sáng lập Facebook Mark Zuckerberg thường được nhắc đến trong các tài liệu thần số học như những đại diện của số 5 — những nhân vật gắn liền với tinh thần khám phá, đổi mới và không ngừng dịch chuyển trong sự nghiệp.',
+    advice:'Số 5 nên học cách cân bằng giữa tự do cá nhân và trách nhiệm với những cam kết đã đưa ra, thay vì rời bỏ mọi thứ ngay khi cảm thấy nhàm chán. Xây dựng một vài thói quen ổn định sẽ giúp họ tận dụng năng lượng phiêu lưu của mình theo hướng bền vững và có định hướng hơn.'},
+  6:{title:'Số 6 — Người Chăm Sóc',
+    overview:'Số 6 đại diện cho tình yêu thương, trách nhiệm và sự chăm sóc. Người mang con số này đặt gia đình, cộng đồng lên hàng đầu, sẵn sàng hy sinh lợi ích cá nhân để chăm lo cho người khác. Họ có bản năng nuôi dưỡng mạnh mẽ và luôn muốn tạo ra một môi trường hài hòa, ấm áp xung quanh mình.',
+    strengths:'Điểm mạnh của số 6 là trái tim ấm áp, luôn sẵn sàng chăm lo và bảo vệ những người mình yêu thương mà không toan tính thiệt hơn. Họ có trách nhiệm cao, đáng tin cậy trong mọi cam kết, và sở hữu khả năng tạo ra không gian hài hòa, ấm cúng xung quanh mình.',
+    weaknesses:'Điểm yếu của số 6 là xu hướng hy sinh bản thân quá mức, đặt nhu cầu của người khác lên trên nhu cầu của chính mình đến mức quên chăm sóc bản thân. Họ dễ trở nên kiểm soát, can thiệp vào cuộc sống người khác với suy nghĩ "vì tốt cho họ", và khó nói lời từ chối dù cảm thấy quá tải.',
+    positive:'Khi phát huy năng lượng tích cực, số 6 là chỗ dựa tinh thần vững chắc cho gia đình và cộng đồng, mang đến tình yêu thương chân thành và sự chăm sóc tận tụy mà không đòi hỏi đáp lại. Họ giỏi cân bằng, tạo hòa khí và luôn khiến những người xung quanh cảm thấy được quan tâm.',
+    negative:'Ở mặt tiêu cực, số 6 có thể trở thành người cầu toàn quá mức trong vai trò chăm sóc, dễ lo lắng thái quá và tạo áp lực không cần thiết cho cả bản thân lẫn người thân. Họ cũng dễ bị lợi dụng vì luôn đặt lợi ích người khác lên trước.',
+    love:'Trong tình yêu, số 6 là người bạn đời tận tụy, luôn chăm lo chu đáo cho đối phương và coi trọng sự cam kết lâu dài hơn là những cảm xúc thoáng qua. Họ dễ rơi vào việc hy sinh quá nhiều cho mối quan hệ mà quên đi nhu cầu của chính mình. Bài học của số 6 là học cách nhận lại yêu thương chứ không chỉ cho đi một chiều.',
+    friendship:'Với bạn bè, số 6 luôn là người đầu tiên có mặt khi bạn bè gặp khó khăn, sẵn sàng lắng nghe và giúp đỡ mà không toan tính. Họ tạo dựng những tình bạn sâu sắc, lâu bền nhờ sự chân thành và đáng tin cậy, dù đôi khi ôm đồm quá nhiều vấn đề của người khác vào mình.',
+    family:'Trong gia đình, số 6 thường là người giữ vai trò trung tâm gắn kết các thành viên, luôn đặt hạnh phúc gia đình lên hàng đầu. Họ chăm sóc cha mẹ, con cái hay anh chị em bằng sự tận tâm hiếm có, nhưng cần học cách chia sẻ trách nhiệm thay vì ôm hết mọi việc vào bản thân.',
+    career:'Trong công việc, số 6 làm việc tốt nhất trong môi trường có tính nhân văn, nơi họ có thể hỗ trợ và chăm sóc người khác. Họ là đồng nghiệp đáng tin cậy, luôn sẵn sàng giúp đỡ, nhưng cần học cách đặt ra ranh giới để không bị quá tải bởi trách nhiệm của người khác.',
+    careerFit:'Số 6 tỏa sáng trong các ngành chăm sóc, giáo dục và cộng đồng như giáo viên, y tá, bác sĩ, tư vấn gia đình, công tác xã hội hoặc quản lý nhân sự. Họ cần chọn công việc có ý nghĩa nhân văn rõ ràng để cảm thấy thực sự trọn vẹn trong sự nghiệp.',
+    celebrities:'Diễn viên Julia Roberts và huyền thoại âm nhạc John Lennon thường được các trang thần số học liệt kê vào nhóm số 6 — những nhân vật được công chúng nhớ đến với hình ảnh gần gũi, giàu tình cảm và luôn hướng về gia đình, cộng đồng.',
+    advice:'Số 6 nên học cách chăm sóc bản thân với cùng mức độ tận tâm mà họ dành cho người khác, và nhận ra rằng việc từ chối đôi khi cũng là một hành động yêu thương lành mạnh. Đặt ra ranh giới rõ ràng sẽ giúp họ duy trì năng lượng để tiếp tục chăm sóc những người mình yêu thương lâu dài.'},
+  7:{title:'Số 7 — Người Tìm Kiếm',
+    overview:'Số 7 mang năng lượng của trí tuệ, chiêm nghiệm và tâm linh. Người mang con số này thích đào sâu suy nghĩ, đặt câu hỏi về bản chất của mọi sự việc thay vì chấp nhận câu trả lời bề mặt. Họ cần nhiều thời gian một mình để suy ngẫm, và thường có trực giác cùng khả năng phân tích sắc bén hiếm có.',
+    strengths:'Điểm mạnh của số 7 là tư duy phân tích sắc bén và khả năng nhìn thấu bản chất vấn đề mà người khác thường bỏ qua. Họ có trực giác mạnh mẽ, ham tìm hiểu tri thức sâu sắc, và luôn giữ được sự độc lập trong suy nghĩ dù xung quanh có nhiều ý kiến trái chiều.',
+    weaknesses:'Điểm yếu của số 7 là xu hướng khép kín, khó chia sẻ cảm xúc thật ngay cả với những người thân thiết nhất. Họ dễ trở nên hoài nghi quá mức, khó đặt niềm tin vào người khác, và có thể tự cô lập bản thân khi cảm thấy thế giới bên ngoài quá ồn ào, hời hợt.',
+    positive:'Khi ở trạng thái tích cực, số 7 là nhà tư tưởng sâu sắc, mang đến những góc nhìn độc đáo và giải pháp thấu đáo cho những vấn đề phức tạp. Sự tĩnh lặng nội tâm giúp họ đưa ra quyết định sáng suốt, không bị cuốn theo cảm xúc nhất thời.',
+    negative:'Ở mặt tiêu cực, số 7 có thể trở nên xa cách, lạnh lùng và khó gần trong mắt người khác. Sự hoài nghi quá độ khiến họ đánh mất những mối quan hệ quý giá vì không dám mở lòng tin tưởng.',
+    love:'Trong tình yêu, số 7 cần thời gian dài để mở lòng và tin tưởng một người, nhưng khi đã yêu thì rất sâu sắc và chân thành. Họ trân trọng những cuộc trò chuyện trí tuệ hơn là những màn thể hiện tình cảm phô trương. Đối phương cần kiên nhẫn và tôn trọng không gian riêng tư mà số 7 luôn cần để cảm thấy an toàn.',
+    friendship:'Với bạn bè, số 7 không có nhiều mối quan hệ nhưng những tình bạn họ giữ lại thường rất sâu sắc và bền vững theo thời gian. Họ là người bạn biết lắng nghe, đưa ra lời khuyên thấu đáo, dù đôi khi hơi khó nắm bắt vì tính cách kín đáo.',
+    family:'Trong gia đình, số 7 có thể được xem là người trầm lặng, thích không gian riêng, nhưng lại là người quan sát và thấu hiểu tâm lý các thành viên rất tinh tế. Họ thể hiện tình yêu thương một cách âm thầm, ít khi nói ra nhưng luôn quan tâm sâu sắc phía sau.',
+    career:'Trong công việc, số 7 phát huy tốt nhất khi được làm việc độc lập, tập trung vào chuyên môn sâu mà không bị làm phiền liên tục. Họ xuất sắc trong việc phân tích, nghiên cứu và tìm ra giải pháp cho những vấn đề phức tạp mà người khác bỏ qua.',
+    careerFit:'Số 7 phù hợp với công việc đòi hỏi nghiên cứu, phân tích chuyên sâu như khoa học, lập trình, phân tích dữ liệu, triết học, học thuật hoặc lĩnh vực tâm linh, chiêm tinh. Họ cần một môi trường làm việc yên tĩnh, ít bị gián đoạn để phát huy hết khả năng tư duy của mình.',
+    celebrities:'Nhà bác học Albert Einstein và tác giả J.K. Rowling thường được nhắc đến như những đại diện tiêu biểu của số 7 trong nhiều tài liệu thần số học — những nhân vật nổi bật với chiều sâu tư duy và khả năng khám phá những chân trời tri thức mới.',
+    advice:'Số 7 nên tập cho mình thói quen chia sẻ cảm xúc nhiều hơn với những người thân thiết, thay vì luôn giữ mọi thứ trong lòng. Cân bằng giữa thời gian tự chiêm nghiệm và kết nối với thế giới bên ngoài sẽ giúp số 7 sống trọn vẹn hơn mà không đánh mất chiều sâu vốn có của mình.'},
+  8:{title:'Số 8 — Người Quyền Lực',
+    overview:'Số 8 đại diện cho quyền lực, thành công vật chất và khả năng quản trị. Người mang con số này có tầm nhìn chiến lược, quyết đoán và không ngại theo đuổi tham vọng lớn. Họ hiểu rõ giá trị của tiền bạc và địa vị, đồng thời có bản lĩnh để xây dựng đế chế của riêng mình từ con số không.',
+    strengths:'Điểm mạnh của số 8 là tầm nhìn chiến lược sắc bén và khả năng quản lý nguồn lực vượt trội, giúp họ biến những mục tiêu lớn thành hiện thực. Họ có bản lĩnh vững vàng trước áp lực, quyết đoán trong mọi tình huống, và sở hữu nghị lực bền bỉ để theo đuổi thành công đến cùng.',
+    weaknesses:'Điểm yếu của số 8 là xu hướng đặt vật chất, địa vị lên trên các giá trị tình cảm, dễ khiến các mối quan hệ xung quanh trở nên xa cách. Họ có thể trở nên độc đoán khi nắm quyền lực, khó khoan nhượng và đôi khi để công việc lấn át hoàn toàn đời sống cá nhân.',
+    positive:'Khi phát huy năng lượng tích cực, số 8 là nhà lãnh đạo đầy bản lĩnh, biết cách sử dụng quyền lực và nguồn lực để tạo ra giá trị thực sự cho tập thể chứ không chỉ cho riêng mình. Họ truyền cảm hứng bằng năng lực thực chiến và sự công tâm trong cách đối xử với người khác.',
+    negative:'Ở mặt tiêu cực, số 8 có thể trở nên tham vọng một cách mù quáng, sẵn sàng đánh đổi các mối quan hệ quan trọng để đạt được mục tiêu vật chất. Sự kiểm soát quá mức và thái độ áp đặt có thể khiến người xung quanh cảm thấy ngột ngạt, xa lánh.',
+    love:'Trong tình yêu, số 8 thể hiện tình cảm bằng sự chu cấp, bảo vệ và mong muốn xây dựng một tương lai vững chắc cùng đối phương. Họ cần một người bạn đời đủ mạnh mẽ để làm đối trọng chứ không phải chỉ phục tùng. Số 8 nên học cách cân bằng giữa sự nghiệp và thời gian dành cho người mình yêu thương.',
+    friendship:'Với bạn bè, số 8 là người đáng tin cậy khi cần lời khuyên thực tế hoặc sự hỗ trợ về nguồn lực, nhưng đôi khi họ đặt công việc lên trên các mối quan hệ bạn bè. Tình bạn với số 8 thường bền chặt khi cả hai cùng chia sẻ chí hướng và tham vọng tương đồng.',
+    family:'Trong gia đình, số 8 thường là trụ cột kinh tế, gánh vác trách nhiệm chu cấp và đảm bảo tương lai vững chắc cho người thân. Họ thể hiện tình yêu thương qua sự bảo bọc vật chất nhiều hơn là lời nói, và cần học cách dành nhiều thời gian chất lượng hơn cho gia đình giữa lịch trình bận rộn.',
+    career:'Trong công việc, số 8 là nhà quản lý bẩm sinh, có khả năng tổ chức nguồn lực và đưa ra quyết định lớn một cách quyết đoán. Họ không ngại cạnh tranh, luôn hướng tới vị trí cao nhất và thường đạt được thành tựu rõ rệt, đo lường được bằng kết quả cụ thể.',
+    careerFit:'Số 8 phù hợp với vai trò lãnh đạo, kinh doanh và tài chính như giám đốc điều hành, chủ doanh nghiệp, đầu tư, bất động sản, ngân hàng hoặc luật sư. Đây là con số của những người sinh ra để quản lý nguồn lực lớn và xây dựng đế chế của riêng mình.',
+    celebrities:'Vận động viên bóng rổ huyền thoại Michael Jordan và doanh nhân công nghệ Elon Musk thường được nhắc đến trong giới thần số học như đại diện của số 8 — những nhân vật gắn liền với tham vọng lớn, quyền lực và thành công vượt trội trong lĩnh vực của mình.',
+    advice:'Số 8 nên dành thời gian nhìn lại những giá trị thực sự quan trọng ngoài thành công vật chất, như sức khỏe và các mối quan hệ thân thiết. Học cách chia sẻ quyền lực, lắng nghe người khác nhiều hơn sẽ giúp số 8 xây dựng thành công bền vững và được yêu mến chứ không chỉ được nể sợ.'},
+  9:{title:'Số 9 — Người Nhân Đạo',
+    overview:'Số 9 là con số của lòng vị tha, lý tưởng và sự bao dung. Người mang con số này quan tâm đến những vấn đề lớn hơn bản thân mình — công bằng xã hội, môi trường, nhân loại nói chung. Họ giàu cảm xúc, dễ đồng cảm với nỗi đau của người khác và thường có xu hướng cho đi nhiều hơn nhận lại.',
+    strengths:'Điểm mạnh của số 9 là lòng trắc ẩn sâu sắc và tầm nhìn nhân văn vượt ra ngoài lợi ích cá nhân. Họ giàu sáng tạo, có khả năng truyền cảm hứng bằng chính lý tưởng sống của mình, và luôn sẵn sàng cho đi mà không toan tính nhận lại.',
+    weaknesses:'Điểm yếu của số 9 là xu hướng hy sinh bản thân quá mức vì những lý tưởng cao đẹp, đôi khi quên mất nhu cầu thực tế của chính mình. Họ khó buông bỏ quá khứ, dễ mang trong lòng những tổn thương cũ, và thường đặt kỳ vọng quá cao vào bản chất tốt đẹp của con người.',
+    positive:'Khi phát huy năng lượng tích cực, số 9 là người truyền cảm hứng nhân đạo, dùng chính cuộc đời mình để lan tỏa lòng bao dung và sự tử tế đến cộng đồng xung quanh. Họ có khả năng nhìn thấy bức tranh lớn và sẵn sàng cống hiến vì lợi ích chung.',
+    negative:'Ở mặt tiêu cực, số 9 có thể trở nên u sầu, dễ thất vọng khi thế giới không đáp lại những lý tưởng mà họ theo đuổi. Họ cũng có xu hướng tự cho mình quyền phán xét người khác dựa trên chuẩn mực đạo đức quá cao mà họ tự đặt ra.',
+    love:'Trong tình yêu, số 9 yêu một cách bao dung và vị tha, luôn sẵn sàng tha thứ và thấu hiểu cho những thiếu sót của đối phương. Họ cần một người bạn đời có cùng chiều sâu tâm hồn để chia sẻ những lý tưởng sống lớn lao. Bài học của số 9 là học cách yêu thương mà không đánh mất chính mình trong quá trình cho đi.',
+    friendship:'Với bạn bè, số 9 là người bạn giàu lòng vị tha, luôn sẵn sàng giúp đỡ và cho lời khuyên chân thành mà không toan tính. Họ thu hút những người bạn có cùng chí hướng nhân văn, nhưng đôi khi cần học cách nói không khi bị lợi dụng lòng tốt.',
+    family:'Trong gia đình, số 9 thường đóng vai trò người truyền cảm hứng về giá trị sống, dạy cho các thành viên khác biết yêu thương và cho đi. Họ có thể hy sinh rất nhiều vì gia đình, nhưng cũng cần được người thân thấu hiểu và trân trọng những gì họ đã âm thầm cống hiến.',
+    career:'Trong công việc, số 9 làm việc hiệu quả nhất khi cảm nhận được ý nghĩa nhân văn trong những gì mình đang làm, chứ không đơn thuần vì lợi ích kinh tế. Họ có khả năng truyền cảm hứng cho đồng nghiệp và thường được tin tưởng giao những dự án mang tính cộng đồng, xã hội.',
+    careerFit:'Số 9 phù hợp với công việc mang tính cộng đồng, nhân đạo như tổ chức phi lợi nhuận, giáo dục, nghệ thuật vì cộng đồng, y tế công cộng hoặc luật sư nhân quyền. Họ cần một công việc có ý nghĩa vượt ra ngoài lợi ích cá nhân để cảm thấy thực sự thỏa mãn.',
+    celebrities:'Nhà lãnh đạo tinh thần Mahatma Gandhi và Mẹ Teresa thường được nhắc đến như những biểu tượng gắn liền với số 9 trong nhiều tài liệu thần số học — những nhân vật cống hiến trọn đời cho lý tưởng nhân đạo và lòng vị tha vô điều kiện.',
+    advice:'Số 9 nên học cách chăm sóc bản thân song song với việc chăm lo cho người khác, tránh để lý tưởng cao đẹp khiến bản thân kiệt sức. Chấp nhận rằng không phải ai cũng đáp lại lòng tốt theo cách mình mong đợi sẽ giúp số 9 sống nhẹ nhàng và bền vững hơn trên hành trình cống hiến của mình.'},
+  11:{title:'Số 11 — Bậc Thầy Trực Giác (Master Number)',
+    overview:'Số 11 là số chủ đạo bậc thầy đầu tiên, mang năng lượng gấp bội của số 2 kết hợp với trực giác tâm linh mạnh mẽ. Người mang con số này thường cảm nhận được những điều người khác không thấy, có khả năng truyền cảm hứng sâu sắc, nhưng cũng sống trong áp lực giữ cân bằng giữa lý tưởng cao và thực tế đời thường.',
+    strengths:'Điểm mạnh của số 11 là trực giác vượt trội, gần như có thể cảm nhận được những điều người khác không thấy. Họ giàu cảm hứng, có khả năng truyền năng lượng tinh thần mạnh mẽ đến người xung quanh, và sở hữu óc sáng tạo mang tính đột phá, khác biệt.',
+    weaknesses:'Điểm yếu của số 11 là sự nhạy cảm quá mức khiến họ dễ căng thẳng, lo âu trước những áp lực mà người khác có thể không để tâm. Họ thường tự đặt ra tiêu chuẩn quá cao cho bản thân, dẫn đến cảm giác kiệt sức cả về tinh thần lẫn thể chất.',
+    positive:'Khi phát huy năng lượng tích cực, số 11 là người truyền cảm hứng đầy sức mạnh tâm linh, có khả năng dẫn dắt người khác đến những nhận thức sâu sắc hơn về cuộc sống. Họ nhìn thấy tiềm năng ở người khác trước khi chính người đó nhận ra.',
+    negative:'Ở mặt tiêu cực, số 11 có thể trở nên quá nhạy cảm, dễ bị tổn thương bởi những lời nói hay ánh nhìn nhỏ nhặt. Sự lý tưởng hóa thái quá khiến họ dễ thất vọng khi thực tế không như kỳ vọng.',
+    love:'Trong tình yêu, số 11 yêu bằng cả trực giác và tâm hồn, tìm kiếm một kết nối sâu sắc vượt ra ngoài những điều bề mặt. Họ cần một người bạn đời đủ vững vàng để làm điểm tựa, giúp họ cân bằng giữa thế giới nội tâm nhạy cảm và cuộc sống thực tế.',
+    friendship:'Với bạn bè, số 11 thường là người được tìm đến để xin lời khuyên sâu sắc, nhờ khả năng thấu hiểu tâm lý tinh tế. Họ chọn lọc bạn bè kỹ càng, ưu tiên chất lượng hơn số lượng trong các mối quan hệ.',
+    family:'Trong gia đình, số 11 thường là người nhạy cảm nhất, dễ cảm nhận được những căng thẳng vô hình giữa các thành viên. Họ mong muốn mang lại sự hòa hợp tinh thần cho gia đình, nhưng cũng cần được thấu hiểu và không bị áp lực bởi kỳ vọng quá lớn từ người thân.',
+    career:'Trong công việc, số 11 phát huy tốt nhất ở những vai trò cho phép họ truyền cảm hứng hoặc vận dụng trực giác sáng tạo. Họ cần một môi trường làm việc tôn trọng sự nhạy cảm cá nhân, tránh áp lực cạnh tranh khốc liệt có thể khiến họ kiệt sức nhanh chóng.',
+    careerFit:'Số 11 phù hợp với vai trò truyền cảm hứng như diễn giả, huấn luyện viên phát triển bản thân, chiêm tinh học, trị liệu năng lượng hoặc nghệ thuật thị giác. Họ cũng có thể tỏa sáng trong vai trò giảng dạy hoặc cố vấn tinh thần cho cộng đồng.',
+    celebrities:'Cựu Tổng thống Mỹ Barack Obama và nhà phát minh Nikola Tesla thường được nhắc đến trong nhiều tài liệu thần số học như những đại diện của số chủ đạo bậc thầy 11 — những nhân vật có tầm ảnh hưởng lớn nhờ tầm nhìn vượt thời đại và khả năng truyền cảm hứng mạnh mẽ.',
+    advice:'Số 11 nên học cách chấp nhận sự không hoàn hảo của bản thân và thế giới xung quanh, thay vì luôn theo đuổi lý tưởng tuyệt đối. Dành thời gian chăm sóc sức khỏe tinh thần, thiết lập ranh giới cảm xúc rõ ràng sẽ giúp họ duy trì được nguồn năng lượng truyền cảm hứng lâu dài mà không bị kiệt sức.'},
+  22:{title:'Số 22 — Bậc Thầy Kiến Tạo (Master Number)',
+    overview:'Số 22 là con số chủ đạo bậc thầy mạnh nhất, kết hợp tầm nhìn lớn lao của số 11 với khả năng thực thi thực tế của số 4. Người mang con số này có khả năng biến những giấc mơ tưởng chừng viển vông thành công trình vĩ đại có thật. Họ vừa mơ mộng vừa cực kỳ thực tế — một sự kết hợp hiếm có.',
+    strengths:'Điểm mạnh của số 22 là khả năng kết hợp hiếm có giữa tầm nhìn lớn lao và năng lực thực thi thực tế, giúp họ biến những ý tưởng táo bạo thành công trình cụ thể. Họ có tư duy hệ thống, kỷ luật cao và khả năng ảnh hưởng tích cực trên diện rộng.',
+    weaknesses:'Điểm yếu của số 22 là áp lực tự đặt ra cho bản thân quá lớn, luôn cảm thấy mình phải gánh vác những trách nhiệm to lớn. Họ dễ trở nên cầu toàn đến mức trì hoãn hành động, hoặc kiệt sức vì không cho phép mình nghỉ ngơi.',
+    positive:'Khi phát huy năng lượng tích cực, số 22 là người kiến tạo tầm cỡ, có khả năng xây dựng những di sản bền vững mang lại lợi ích cho nhiều thế hệ. Họ biết cách biến giấc mơ lớn thành kế hoạch hành động cụ thể, khả thi.',
+    negative:'Ở mặt tiêu cực, số 22 có thể bị đè nặng bởi chính những kỳ vọng khổng lồ của bản thân, dẫn đến căng thẳng kéo dài hoặc từ bỏ giữa chừng vì cảm thấy quá sức. Họ cũng có thể trở nên độc đoán khi theo đuổi tầm nhìn của riêng mình.',
+    love:'Trong tình yêu, số 22 tìm kiếm một người bạn đời có thể đồng hành trong những dự định lớn lao của cuộc đời, không chỉ đơn thuần là cảm xúc nhất thời. Họ cần học cách cân bằng giữa tham vọng sự nghiệp và thời gian dành cho mối quan hệ, tránh để công việc lấn át tình cảm.',
+    friendship:'Với bạn bè, số 22 thường là người được tin tưởng giao trọng trách tổ chức, dẫn dắt các dự án chung của nhóm. Họ trung thành và đáng tin cậy, nhưng đôi khi quá bận rộn với những mục tiêu lớn khiến bạn bè cảm thấy khó tiếp cận.',
+    family:'Trong gia đình, số 22 thường đặt mục tiêu xây dựng một nền tảng vững chắc, lâu dài cho các thế hệ sau chứ không chỉ dừng lại ở hiện tại. Họ gánh vác trách nhiệm lớn với tinh thần trách nhiệm cao, nhưng cần dành nhiều thời gian hơn để kết nối cảm xúc với người thân giữa lịch trình bận rộn.',
+    career:'Trong công việc, số 22 là người có khả năng dẫn dắt những dự án quy mô lớn, biến tầm nhìn chiến lược thành kết quả cụ thể, đo lường được. Họ thường được giao những trọng trách quan trọng nhờ khả năng vừa mơ lớn vừa thực thi hiệu quả.',
+    careerFit:'Số 22 phù hợp với các dự án quy mô lớn, mang tầm ảnh hưởng xã hội như kiến trúc sư, quy hoạch đô thị, doanh nhân xã hội, lãnh đạo tổ chức lớn hoặc kỹ sư hệ thống. Đây là con số của những người xây dựng di sản để lại cho thế hệ sau.',
+    celebrities:'Doanh nhân Richard Branson và nhạc sĩ Paul McCartney thường được nhắc đến trong giới thần số học như những đại diện của số chủ đạo bậc thầy 22 — những nhân vật đã biến tầm nhìn lớn lao thành những di sản có tầm ảnh hưởng sâu rộng và lâu dài.',
+    advice:'Số 22 nên học cách chia nhỏ những mục tiêu khổng lồ thành các bước cụ thể, khả thi để tránh cảm giác choáng ngợp. Cho phép bản thân nghỉ ngơi, ăn mừng những thành tựu nhỏ trên hành trình sẽ giúp số 22 duy trì năng lượng bền vững để hoàn thành những dự định lớn lao của mình.'},
+  33:{title:'Số 33 — Bậc Thầy Yêu Thương (Master Number)',
+    overview:'Số 33 là con số chủ đạo bậc thầy hiếm gặp nhất, kết hợp năng lượng nuôi dưỡng của số 6 với tầm ảnh hưởng của các số bậc thầy khác. Người mang con số này có lòng vị tha ở mức cao nhất, hướng toàn bộ năng lượng cuộc đời vào việc chữa lành, nâng đỡ và phụng sự người khác mà ít khi nghĩ đến lợi ích riêng.',
+    strengths:'Điểm mạnh của số 33 là lòng vị tha vô điều kiện và khả năng chữa lành, nâng đỡ tinh thần người khác một cách tự nhiên. Họ có trách nhiệm sâu sắc với cộng đồng, sẵn sàng cống hiến hết mình vì hạnh phúc của những người xung quanh.',
+    weaknesses:'Điểm yếu của số 33 là xu hướng hy sinh bản thân đến mức quên chăm sóc chính mình, gánh vác nỗi đau của người khác như thể đó là trách nhiệm của riêng mình. Họ tự đặt ra những kỳ vọng đạo đức quá cao, khiến bản thân luôn cảm thấy chưa đủ tốt.',
+    positive:'Khi phát huy năng lượng tích cực, số 33 là người chữa lành đầy yêu thương, truyền cảm hứng cho người khác bằng chính tấm gương sống vị tha của mình. Họ mang đến sự an ủi sâu sắc cho những ai đang gặp khó khăn trong cuộc sống.',
+    negative:'Ở mặt tiêu cực, số 33 có thể kiệt sức vì gánh vác quá nhiều trách nhiệm tinh thần cho người khác, dẫn đến tổn thương âm thầm mà ít khi chia sẻ. Họ khó thiết lập ranh giới, dễ để người khác lợi dụng lòng tốt của mình.',
+    love:'Trong tình yêu, số 33 yêu thương vô điều kiện và luôn đặt hạnh phúc của đối phương lên hàng đầu, đôi khi đến mức quên đi nhu cầu của chính mình. Họ cần một người bạn đời biết trân trọng và đáp lại tình cảm sâu sắc mà họ dành cho, thay vì chỉ nhận mà không cho đi tương xứng.',
+    friendship:'Với bạn bè, số 33 là người luôn sẵn sàng có mặt để an ủi, chữa lành những tổn thương tinh thần cho người khác. Họ tạo ra những tình bạn sâu sắc, đầy sự thấu cảm, nhưng cần học cách nhận sự giúp đỡ ngược lại từ bạn bè thay vì luôn là người cho đi.',
+    family:'Trong gia đình, số 33 thường đóng vai trò người chữa lành, hàn gắn những rạn nứt cảm xúc giữa các thế hệ bằng tình yêu thương vô bờ bến. Họ cống hiến hết mình cho gia đình, nhưng cần được người thân thấu hiểu để không cảm thấy đơn độc trong hành trình yêu thương ấy.',
+    career:'Trong công việc, số 33 phù hợp với những vai trò mang tính phụng sự, nơi họ có thể trực tiếp giúp đỡ, chữa lành hoặc nâng đỡ tinh thần người khác. Họ làm việc bằng cả trái tim và thường được đồng nghiệp, học trò hay bệnh nhân yêu mến vì sự tận tâm hiếm có.',
+    careerFit:'Số 33 phù hợp với các công việc chữa lành, giáo dục tinh thần và phụng sự cộng đồng như nhà trị liệu, người hướng dẫn tâm linh, bác sĩ, nhân viên y tế hoặc sáng lập tổ chức từ thiện. Đây là con số của những người dành cả cuộc đời để nâng đỡ người khác.',
+    celebrities:'Công nương Diana và bác sĩ, nhà truyền giáo Albert Schweitzer thường được nhắc đến trong nhiều tài liệu thần số học như đại diện của số chủ đạo bậc thầy 33 — những nhân vật được công chúng nhớ đến với lòng nhân ái và những cống hiến không mệt mỏi vì người khác.',
+    advice:'Số 33 cần đặc biệt học cách chăm sóc bản thân với cùng tình yêu thương mà họ dành cho người khác, tránh để bản thân kiệt sức vì gánh vác quá nhiều. Thiết lập ranh giới lành mạnh và cho phép mình nhận lại sự giúp đỡ sẽ giúp số 33 duy trì được năng lượng để tiếp tục hành trình phụng sự lâu dài.'},
+};
+
+function reduceNumber(n){
+  while(n>9 && n!==11 && n!==22 && n!==33){
+    n = String(n).split('').reduce((a,b)=>a+Number(b),0);
+  }
+  return n;
+}
+
+function calcNumerology(){
+  const v = document.getElementById('numDateInput').value;
+  if(!v){ alert('Vui lòng nhập ngày sinh.'); return; }
+  const digits = v.replace(/-/g,'');
+  let sum = digits.split('').reduce((a,b)=>a+Number(b),0);
+  const lifePath = reduceNumber(sum);
+  const info = NUM_MEANING[lifePath];
+
+  document.getElementById('numCircle').textContent = lifePath;
+  document.getElementById('numTitle').textContent = info.title;
+  document.getElementById('numSections').innerHTML = NUM_SECTIONS.map(s=>`
+    <div class="num-section-block">
+      <h4>${s.icon} ${s.label}</h4>
+      <p>${info[s.key]}</p>
+    </div>
+  `).join('');
+  document.getElementById('numResult').classList.add('show');
+}
+</script>
+</body>
+</html>
