@@ -209,8 +209,20 @@
   .natal-wrap{ display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start; margin-top:24px; }
   #natalSvgHolder{ flex:0 0 auto; }
   .natal-info{ flex:1; min-width:240px; }
-  .planet-row{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:.88rem; }
+  .planet-row{ display:flex; justify-content:space-between; padding:8px 0; font-size:.88rem; }
   .planet-row span:first-child{ color:var(--purple-soft); }
+  .big3-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:22px; }
+  .big3-item{ background:rgba(138,107,214,0.08); border:1px solid rgba(232,200,118,0.2); border-radius:10px; padding:12px; }
+  .big3-label{ font-size:.72rem; color:var(--text-muted); }
+  .big3-sign{ font-size:1rem; font-weight:700; color:var(--gold-soft); margin:4px 0 6px; }
+  .big3-desc{ font-size:.76rem; color:var(--text-muted); line-height:1.4; }
+  .planet-card{ border-bottom:1px solid rgba(255,255,255,0.06); padding:10px 0; }
+  .planet-reading{ font-size:.82rem; color:var(--text-muted); line-height:1.55; margin-top:4px; }
+  .houses-glossary{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:16px; }
+  .house-item{ background:rgba(138,107,214,0.06); border:1px solid rgba(232,200,118,0.15); border-radius:10px; padding:14px; }
+  .house-item b{ color:var(--gold-soft); font-size:.9rem; }
+  .house-keyword{ font-size:.74rem; color:var(--purple-soft); }
+  .house-item p{ font-size:.8rem; color:var(--text-muted); line-height:1.5; margin:8px 0 0; }
 
   /* Numerology */
   .num-result{ display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
@@ -388,8 +400,15 @@
         <div id="natalSvgHolder"></div>
         <div class="natal-info">
           <h3 style="color:var(--gold-soft); margin-top:0;" id="natalHeading"></h3>
+          <div class="big3-grid" id="natalBigThree"></div>
           <div id="planetList"></div>
         </div>
+      </div>
+
+      <div id="housesSection" style="display:none; margin-top:32px;">
+        <h3 style="color:var(--gold-soft);">📖 Giải Nghĩa 12 Nhà Chiêm Tinh</h3>
+        <p class="sub">Mỗi hành tinh trong bản đồ của bạn đang "diễn" trên một trong 12 sân khấu này — tra cứu ý nghĩa từng nhà bên dưới.</p>
+        <div id="housesGlossary" class="houses-glossary"></div>
       </div>
     </div>
   </section>
@@ -1536,14 +1555,78 @@ function drawTarot(n){
 /* ---------- Natal chart ---------- */
 const ZODIAC_RING = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
 const PLANETS = [
-  {name:'Mặt Trời (Sun)', sym:'☉'},
-  {name:'Mặt Trăng (Moon)', sym:'☽'},
-  {name:'Sao Thủy (Mercury)', sym:'☿'},
-  {name:'Sao Kim (Venus)', sym:'♀'},
-  {name:'Sao Hỏa (Mars)', sym:'♂'},
-  {name:'Sao Mộc (Jupiter)', sym:'♃'},
-  {name:'Sao Thổ (Saturn)', sym:'♄'},
+  {name:'Mặt Trời (Sun)', sym:'☉',
+    role:'Mặt Trời đại diện cho bản ngã cốt lõi, ý chí sống và nguồn sinh lực trung tâm của bạn',
+    detail:'Mặt Trời là "ngôi sao" mà mọi hành tinh khác trong bản đồ xoay quanh, tượng trưng cho con người bạn muốn trở thành, cái tôi có ý thức và mục đích sống lớn nhất. Đây là hành tinh dễ nhận biết nhất trong tính cách — thường là điều người khác nhìn thấy đầu tiên khi bạn thể hiện bản thân một cách tự nhiên, tự tin nhất.'},
+  {name:'Mặt Trăng (Moon)', sym:'☽',
+    role:'Mặt Trăng chi phối đời sống cảm xúc, tiềm thức và nhu cầu được an toàn về mặt tinh thần',
+    detail:'Mặt Trăng phản chiếu thế giới nội tâm sâu kín — những phản ứng bản năng, ký ức tuổi thơ và cách bạn tự xoa dịu bản thân khi căng thẳng. Nếu Mặt Trời là con người bạn muốn trở thành, Mặt Trăng là con người thật sự bên trong khi không ai đang quan sát.'},
+  {name:'Sao Thủy (Mercury)', sym:'☿',
+    role:'Sao Thủy cai quản tư duy, giao tiếp và cách bạn tiếp nhận, xử lý thông tin',
+    detail:'Sao Thủy quyết định phong cách suy nghĩ của bạn nhanh hay chậm, thẳng thắn hay vòng vo, cách bạn học một kỹ năng mới và cách bạn diễn đạt ý tưởng thành lời nói hay chữ viết. Đây cũng là hành tinh của những cuộc trò chuyện, việc học hành và các mối quan hệ ở tầm gần như anh chị em, hàng xóm.'},
+  {name:'Sao Kim (Venus)', sym:'♀',
+    role:'Sao Kim thể hiện cách bạn yêu và muốn được yêu, cùng gu thẩm mỹ, giá trị sống của bạn',
+    detail:'Sao Kim chi phối sự thu hút, lãng mạn và những gì bạn thấy đẹp đẽ, đáng trân trọng — từ gu ăn mặc, nghệ thuật cho đến cách bạn thể hiện tình cảm với người thân yêu. Vị trí của Sao Kim tiết lộ điều gì khiến bạn cảm thấy được nâng niu và trân trọng trong một mối quan hệ.'},
+  {name:'Sao Hỏa (Mars)', sym:'♂',
+    role:'Sao Hỏa là hành tinh của hành động, ham muốn và cách bạn chiến đấu vì điều mình muốn',
+    detail:'Sao Hỏa cho thấy bạn theo đuổi mục tiêu một cách quyết liệt hay thận trọng, phản ứng thế nào khi tức giận hoặc bị thách thức, và điều gì thực sự thắp lên đam mê trong bạn. Đây là nguồn năng lượng thô, bản năng sinh tồn và ham muốn chinh phục.'},
+  {name:'Sao Mộc (Jupiter)', sym:'♃',
+    role:'Sao Mộc tượng trưng cho sự may mắn, mở rộng tầm nhìn và niềm tin vào cuộc sống',
+    detail:'Sao Mộc chỉ ra nơi bạn có xu hướng gặp thuận lợi, phát triển và cảm thấy lạc quan, hào phóng nhất. Đây cũng là hành tinh của triết lý sống, giáo dục bậc cao, du lịch xa và khát khao mở rộng hiểu biết vượt ra ngoài giới hạn quen thuộc.'},
+  {name:'Sao Thổ (Saturn)', sym:'♄',
+    role:'Sao Thổ đại diện cho kỷ luật, giới hạn và những bài học trưởng thành cần thời gian để lĩnh hội',
+    detail:'Sao Thổ chỉ ra lĩnh vực mà bạn phải nỗ lực nhiều nhất, đối mặt với trách nhiệm và có thể cảm thấy tự ti lúc còn trẻ — nhưng chính nơi đó, qua thời gian và kỷ luật, sẽ trở thành nguồn sức mạnh, sự chín chắn đáng tự hào nhất của bạn.'},
+  {name:'Sao Thiên Vương (Uranus)', sym:'♅',
+    role:'Sao Thiên Vương mang năng lượng cách tân, nổi loạn và khao khát tự do khác biệt',
+    detail:'Sao Thiên Vương là hành tinh của những đột phá bất ngờ, tư duy vượt khuôn khổ và khát khao được là chính mình dù có khác biệt với số đông. Vì di chuyển chậm, vị trí cung của Sao Thiên Vương mang tính thế hệ, nhưng ngôi nhà nó tọa lạc trong bản đồ cá nhân sẽ cho thấy lĩnh vực bạn dễ tạo ra thay đổi bất ngờ nhất.'},
+  {name:'Sao Hải Vương (Neptune)', sym:'♆',
+    role:'Sao Hải Vương chi phối trực giác, mơ mộng, tâm linh và ranh giới mờ giữa thực và ảo',
+    detail:'Sao Hải Vương mang đến sự nhạy cảm nghệ thuật, lòng trắc ẩn sâu sắc và khả năng kết nối tâm linh, nhưng cũng có thể là nguồn gốc của ảo tưởng hoặc né tránh thực tế nếu không được cân bằng. Vì di chuyển rất chậm, cung của nó mang tính thế hệ, còn ngôi nhà nó tọa lạc cho thấy nơi trực giác của bạn hoạt động mạnh nhất.'},
+  {name:'Sao Diêm Vương (Pluto)', sym:'♇',
+    role:'Sao Diêm Vương tượng trưng cho sự biến đổi sâu sắc, quyền lực nội tâm và khả năng tái sinh',
+    detail:'Sao Diêm Vương chỉ ra nơi bạn trải qua những chuyển hóa mãnh liệt nhất — buông bỏ điều cũ để tái sinh thành phiên bản mạnh mẽ hơn. Vì di chuyển cực chậm, cung của nó mang tính thế hệ, nhưng ngôi nhà nó tọa lạc tiết lộ lĩnh vực cuộc sống nơi bạn đối mặt với những bài học sâu sắc nhất về quyền lực và sự buông bỏ.'},
 ];
+
+const HOUSES = [
+  {num:1, name:'Nhà Bản Ngã', keyword:'cái tôi, ngoại hình, ấn tượng đầu tiên',
+    meaning:'Nhà 1 khởi đầu vòng tròn bản đồ sao, gắn liền với Cung Mọc — đại diện cho ngoại hình, phong thái và ấn tượng đầu tiên bạn tạo ra với thế giới. Đây là "cánh cửa" mà mọi năng lượng khác trong bản đồ đi qua để thể hiện ra bên ngoài.'},
+  {num:2, name:'Nhà Tài Lộc', keyword:'tiền bạc, giá trị bản thân, tài sản',
+    meaning:'Nhà 2 phản ánh mối quan hệ của bạn với tiền bạc, tài sản vật chất và cả giá trị bản thân — bạn tự nhìn nhận mình đáng giá ra sao và bạn kiếm tiền, chi tiêu, tích lũy như thế nào.'},
+  {num:3, name:'Nhà Giao Tiếp', keyword:'lời nói, học hành, anh chị em, môi trường gần',
+    meaning:'Nhà 3 cai quản giao tiếp hằng ngày, việc học tập ở cấp độ cơ bản, mối quan hệ với anh chị em, hàng xóm, và những chuyến đi ngắn trong môi trường quen thuộc xung quanh bạn.'},
+  {num:4, name:'Nhà Gia Đình', keyword:'mái ấm, gốc rễ, gia đình, nền tảng cảm xúc',
+    meaning:'Nhà 4 là nơi sâu kín nhất của bản đồ sao, tượng trưng cho gia đình, mái ấm, gốc rễ và nền tảng cảm xúc hình thành từ thời thơ ấu — nơi bạn cảm thấy thực sự thuộc về.'},
+  {num:5, name:'Nhà Sáng Tạo', keyword:'tình yêu lãng mạn, sáng tạo, con cái, niềm vui',
+    meaning:'Nhà 5 gắn với sự sáng tạo, tình yêu lãng mạn, con cái và những gì mang lại niềm vui thuần túy — đây là ngôi nhà của việc dám thể hiện bản thân một cách rực rỡ, không sợ phán xét.'},
+  {num:6, name:'Nhà Sức Khỏe & Công Việc', keyword:'thói quen, sức khỏe, công việc thường nhật',
+    meaning:'Nhà 6 phản ánh nếp sinh hoạt hằng ngày, sức khỏe thể chất, công việc thường nhật và tinh thần phục vụ — cách bạn chăm sóc bản thân và tổ chức cuộc sống để vận hành trơn tru.'},
+  {num:7, name:'Nhà Quan Hệ Đối Tác', keyword:'hôn nhân, hợp tác, mối quan hệ một-đối-một',
+    meaning:'Nhà 7 đối xứng với Nhà 1, đại diện cho hôn nhân, các mối quan hệ đối tác kinh doanh và bất kỳ mối quan hệ một-đối-một nào — nơi bạn học cách cân bằng giữa cái tôi và người khác.'},
+  {num:8, name:'Nhà Biến Đổi', keyword:'sự thân mật, tài sản chung, chuyển hóa sâu sắc',
+    meaning:'Nhà 8 gắn với sự thân mật sâu sắc, tài sản chung với người khác (thừa kế, nợ chung), và những giai đoạn chuyển hóa mạnh mẽ trong cuộc đời — nơi cái cũ phải mất đi để cái mới ra đời.'},
+  {num:9, name:'Nhà Triết Lý', keyword:'du lịch xa, giáo dục cao, niềm tin, thế giới quan',
+    meaning:'Nhà 9 mở rộng tầm nhìn ra thế giới rộng lớn — giáo dục bậc cao, những chuyến đi xa, triết lý sống và niềm tin tôn giáo hay tâm linh định hình cách bạn nhìn nhận ý nghĩa cuộc sống.'},
+  {num:10, name:'Nhà Sự Nghiệp', keyword:'sự nghiệp, danh tiếng, vị thế xã hội',
+    meaning:'Nhà 10 nằm ở đỉnh bản đồ sao, đại diện cho sự nghiệp, danh tiếng và vị thế của bạn trong mắt xã hội — đây là ngôi nhà của tham vọng, thành tựu và di sản bạn muốn để lại.'},
+  {num:11, name:'Nhà Bạn Bè & Ước Mơ', keyword:'bạn bè, cộng đồng, hoài bão, lý tưởng',
+    meaning:'Nhà 11 gắn với bạn bè, cộng đồng, các nhóm mà bạn thuộc về và những hoài bão dài hạn cho tương lai — nơi bạn kết nối với những người chia sẻ chung lý tưởng.'},
+  {num:12, name:'Nhà Tiềm Thức', keyword:'tiềm thức, tâm linh, những điều ẩn giấu',
+    meaning:'Nhà 12 khép lại vòng tròn bản đồ sao, đại diện cho tiềm thức, đời sống tâm linh, những điều ẩn giấu kể cả với chính bạn, và khả năng buông bỏ để hòa mình vào điều lớn lao hơn bản thân.'},
+];
+
+const SIGN_ESSENCE = {
+  aries:'nhiệt huyết, tiên phong, bộc trực', taurus:'bền bỉ, thực tế, yêu cái đẹp',
+  gemini:'linh hoạt, tò mò, giỏi giao tiếp', cancer:'nhạy cảm, giàu tình cảm, bảo bọc',
+  leo:'tự tin, hào phóng, thích tỏa sáng', virgo:'tỉ mỉ, phân tích, cầu toàn',
+  libra:'hài hòa, khéo léo, yêu công bằng', scorpio:'sâu sắc, mãnh liệt, bí ẩn',
+  sagittarius:'phóng khoáng, ham khám phá, lạc quan', capricorn:'kỷ luật, kiên định, tham vọng',
+  aquarius:'độc lập, sáng tạo, khác biệt', pisces:'mơ mộng, giàu trực giác, vị tha',
+};
+
+function composePlanetReading(planet, sign, house){
+  const essence = SIGN_ESSENCE[sign.id] || '';
+  return `${planet.role}. Ở cung ${sign.sym} ${sign.name} (nguyên tố ${sign.element}, mô thức ${sign.modality}), năng lượng này thường bộc lộ qua sự ${essence}. Vị trí này rơi vào <b>Nhà ${house.num} — ${house.name}</b> (${house.keyword}), cho thấy ảnh hưởng của ${planet.name.split(' (')[0]} trong bạn đang tập trung nhiều nhất vào lĩnh vực này của cuộc sống.`;
+}
 
 function sunSignForDate(d){
   const m = d.getMonth()+1, day = d.getDate();
@@ -1564,38 +1647,63 @@ function generateNatalChart(){
 
   const d = new Date(dateVal+'T00:00:00');
   const sun = sunSignForDate(d);
+  const sunIndex = ZODIAC.findIndex(z=>z.id===sun.id);
   const seedStr = dateVal+'|'+timeVal+'|'+place;
   const rng = hashSeed(seedStr);
 
-  const size = 380, cx = size/2, cy = size/2, rOuter = 170, rZodiac = 150, rPlanet = 105;
+  const hasTime = !!timeVal;
+  let ascendant = null, ascIndex = sunIndex;
+  if(hasTime){
+    const ascRng = hashSeed('ASC|'+dateVal+'|'+timeVal+'|'+place);
+    ascIndex = Math.floor(ascRng()*12);
+    ascendant = ZODIAC[ascIndex];
+  }
+  const moon = ZODIAC[Math.floor(rng()*12)];
+
+  const size = 380, cx = size/2, cy = size/2, rOuter = 170, rZodiac = 150, rHouseNum = 130, rPlanet = 100;
 
   let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="rgba(232,200,118,0.35)" stroke-width="1.5"/>`;
-  svg += `<circle cx="${cx}" cy="${cy}" r="${rPlanet+18}" fill="none" stroke="rgba(138,107,214,0.25)" stroke-width="1"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rPlanet+15}" fill="none" stroke="rgba(138,107,214,0.25)" stroke-width="1"/>`;
 
   for(let i=0;i<12;i++){
+    const isAsc = hasTime && i===ascIndex;
     const angle = (i*30 - 90) * Math.PI/180;
     const x1 = cx + rOuter*Math.cos(angle), y1 = cy + rOuter*Math.sin(angle);
     const x2 = cx + (rOuter-14)*Math.cos(angle), y2 = cy + (rOuter-14)*Math.sin(angle);
-    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(232,200,118,0.25)" stroke-width="1"/>`;
+    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isAsc?'#ff8a65':'rgba(232,200,118,0.25)'}" stroke-width="${isAsc?2:1}"/>`;
     const lx = cx + rZodiac*Math.cos(angle + 15*Math.PI/180);
     const ly = cy + rZodiac*Math.sin(angle + 15*Math.PI/180);
     svg += `<text x="${lx}" y="${ly}" fill="#e8c876" font-size="15" text-anchor="middle" dominant-baseline="middle">${ZODIAC_RING[i]}</text>`;
+    const houseNum = ((i - ascIndex + 12) % 12) + 1;
+    const hx = cx + rHouseNum*Math.cos(angle + 15*Math.PI/180);
+    const hy = cy + rHouseNum*Math.sin(angle + 15*Math.PI/180);
+    svg += `<text x="${hx}" y="${hy}" fill="rgba(239,233,255,0.55)" font-size="10" text-anchor="middle" dominant-baseline="middle">${houseNum}</text>`;
+    if(isAsc){
+      const alx = cx + (rOuter+14)*Math.cos(angle), aly = cy + (rOuter+14)*Math.sin(angle);
+      svg += `<text x="${alx}" y="${aly}" fill="#ff8a65" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle">ASC</text>`;
+    }
   }
 
-  const sunIndex = ZODIAC.findIndex(z=>z.id===sun.id);
   const planetInfo = [];
   PLANETS.forEach((p,i)=>{
-    let angleDeg;
-    if(i===0){ angleDeg = sunIndex*30 + rng()*25; }
-    else { angleDeg = rng()*360; }
-    const houseIndex = Math.floor(((angleDeg%360)+360)%360 / 30);
+    let signIndex;
+    if(p.sym==='☉'){ signIndex = sunIndex; }
+    else if(p.sym==='☽'){ signIndex = ZODIAC.findIndex(z=>z.id===moon.id); }
+    else { signIndex = Math.floor(rng()*12); }
+    const angleDeg = signIndex*30 + 5 + rng()*20;
     const angle = (angleDeg - 90) * Math.PI/180;
-    const radius = rPlanet - i*9;
+    const radius = rPlanet - (i%7)*9;
     const x = cx + radius*Math.cos(angle), y = cy + radius*Math.sin(angle);
     svg += `<circle cx="${x}" cy="${y}" r="9" fill="rgba(138,107,214,0.25)" stroke="#b7a2ec" stroke-width="1"/>`;
     svg += `<text x="${x}" y="${y}" fill="#efe9ff" font-size="11" text-anchor="middle" dominant-baseline="middle">${p.sym}</text>`;
-    planetInfo.push({name:p.name, sym:p.sym, sign: ZODIAC[houseIndex].name, symZ: ZODIAC[houseIndex].sym});
+    const sign = ZODIAC[signIndex];
+    const houseNum = ((signIndex - ascIndex + 12) % 12) + 1;
+    const house = HOUSES[houseNum-1];
+    planetInfo.push({
+      name:p.name, sym:p.sym, sign: sign.name, symZ: sign.sym, houseNum,
+      reading: composePlanetReading(p, sign, house),
+    });
   });
 
   svg += `<circle cx="${cx}" cy="${cy}" r="3" fill="#e8c876"/>`;
@@ -1604,12 +1712,31 @@ function generateNatalChart(){
   document.getElementById('natalSvgHolder').innerHTML = svg;
   document.getElementById('natalHeading').textContent = `${name} — Cung Mặt Trời: ${sun.sym} ${sun.name}`;
 
+  const bigThreeEl = document.getElementById('natalBigThree');
+  const sunP = PLANETS[0], moonP = PLANETS[1];
+  bigThreeEl.innerHTML = `
+    <div class="big3-item"><div class="big3-label">☉ Mặt Trời</div><div class="big3-sign">${sun.sym} ${sun.name}</div><div class="big3-desc">${sunP.role}.</div></div>
+    <div class="big3-item"><div class="big3-label">☽ Mặt Trăng</div><div class="big3-sign">${moon.sym} ${moon.name}</div><div class="big3-desc">${moonP.role}.</div></div>
+    <div class="big3-item"><div class="big3-label">⬆ Cung Mọc (Ascendant)</div><div class="big3-sign">${hasTime ? ascendant.sym+' '+ascendant.name : 'Cần giờ sinh'}</div><div class="big3-desc">${hasTime ? 'Cung Mọc là ấn tượng đầu tiên và cách bạn bước vào đời — vị trí này quyết định Nhà 1 và cách đánh số toàn bộ 12 nhà trong bản đồ.' : 'Chưa nhập giờ sinh nên chưa thể xác định Cung Mọc chính xác. Các nhà bên dưới đang được tính tạm theo Cung Mặt Trời.'}</div></div>`;
+
   const listEl = document.getElementById('planetList');
   listEl.innerHTML = planetInfo.map(p=>`
-    <div class="planet-row"><span>${p.sym} ${p.name}</span><span>${p.symZ} ${p.sign}</span></div>
-  `).join('') + `<p style="color:var(--text-muted); font-size:.8rem; margin-top:14px;">Sinh tại ${place}${timeVal? ', lúc '+timeVal:''}. Bản đồ mang tính minh họa mô phỏng, không thay thế tính toán chiêm tinh chuyên sâu.</p>`;
+    <div class="planet-card">
+      <div class="planet-row"><span>${p.sym} ${p.name}</span><span>${p.symZ} ${p.sign} · Nhà ${p.houseNum}</span></div>
+      <div class="planet-reading">${p.reading}</div>
+    </div>
+  `).join('') + `<p style="color:var(--text-muted); font-size:.8rem; margin-top:14px;">Sinh tại ${place}${timeVal? ', lúc '+timeVal:''}. Bản đồ dùng hệ nhà nguyên cung (whole-sign houses)${hasTime?'':', tạm tính theo Cung Mặt Trời do thiếu giờ sinh'} và mang tính minh họa mô phỏng, không thay thế tính toán chiêm tinh chuyên sâu bằng lịch thiên văn thực tế.</p>`;
+
+  const housesEl = document.getElementById('housesGlossary');
+  if(housesEl && !housesEl.dataset.built){
+    housesEl.innerHTML = HOUSES.map(h=>`
+      <div class="house-item"><b>Nhà ${h.num} — ${h.name}</b> <span class="house-keyword">(${h.keyword})</span><p>${h.meaning}</p></div>
+    `).join('');
+    housesEl.dataset.built = '1';
+  }
 
   document.getElementById('natalOutput').style.display = 'flex';
+  document.getElementById('housesSection').style.display = 'block';
 }
 
 /* ---------- Numerology ---------- */
